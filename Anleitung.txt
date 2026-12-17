@@ -12,8 +12,10 @@ Tippe auf Abenteuer starten und dein Bild. Zum Ausprobieren eignen sich Enten z�
 Ton und Stimme
 Über den Lautsprecher kannst du Klänge und Vorlesen getrennt einschalten. Wähle Kerstin oder Thorsten und das gewünschte Tempo. Beim Nachfahren hörst du mit eingeschalteten Klängen das Reiben des Bleistifts. Mit einem Tipp auf das Tier hörst du die aktuelle Aufgabe erneut. Zum Nachsprechen einfach laut mitmachen. Lernland nimmt keinen Ton auf.
 
-Tibble Tink
-Öffne auf dem PC mit Node.js 20 oder neuer die Datei Tibble-Tink.cmd im entpackten Projektordner. Dafür brauchst du Zugriff auf die Stimme bei ElevenLabs und vorhandenes Guthaben. Der Schlüssel bleibt lokal. Die Ausgabe umfasst eine aktualisierte spiel.html und das Sprachpaket Tibble-Tink.lernland. Auf dem Tablet unter Ton und Stimme den Punkt Tibble Tink einrichten öffnen, Erwachsenen-Zugang bestätigen, das Paket auswählen und das Profil speichern. Anschliessend kannst du die Stimme auch offline benutzen.
+Tibble Tink auf der Webseite
+Wähle dein Profil und öffne den Lautsprecher. Unter «Ton und Stimme» auf Tibble Tink tippen. Wenn die Hörprobe beginnt, wird die Stimme für dein Profil übernommen. Du brauchst keine Datei zu importieren. Bei der ersten Wiedergabe kann das Laden eines Satzes einen Moment dauern.
+
+Ist die Stimme grau, zeigt die App den Grund. Für die Webstimme benötigt der Server einen ElevenLabs-Zugang. Diesen richtet die zuständige Person einmal für die Webseite ein. Auf dem eigenen Windows-PC startet Tibble-Tink.cmd die Webseite mit einer verdeckten Schlüsselabfrage, falls keine lokale Variable gesetzt ist. Für die ersten Aufnahmen wird Guthaben benötigt. Offline bleiben Kerstin und Thorsten verfügbar.
 
 Für Erwachsene
 Tippe auf das Schloss und gib Benutzername und PIN ein. Hier kannst du Profile anlegen, Spielzeit und Welten einstellen, den Fortschritt ansehen und die PIN ändern. Die Kindersperre ist für ein gemeinsam genutztes Gerät gedacht. Ein lokaler Prüfwert dient zum Abgleich der Eingabe. Nutze eine eigene PIN für dieses Spiel. Es gibt keine Wiederherstellung per E-Mail.

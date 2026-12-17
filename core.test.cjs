@@ -115,7 +115,7 @@ test('Bleistift reagiert auf den aktiven Finger, Stopp und deaktivierte Klänge'
  calls.length=0;scope.p.sound=false;scope.pencilStart(e);assert.deepEqual(calls,[])
 })
 
-test('Tibble Tink wird erst mit einem vollständigen Paket sichtbar',()=>{
+test('Tibble Tink steht als Webstimme und mit vollständigen Altaufnahmen bereit',()=>{
  const {matches,valid,text}=require('./tibble.cjs')
  assert.ok(matches('Tibble Tink - Quirky & Zippy'))
  assert.ok(!matches('Tink'))
@@ -123,8 +123,8 @@ test('Tibble Tink wird erst mit einem vollständigen Paket sichtbar',()=>{
  assert.ok(text.preview.includes('Lernland'))
  for(const available of [0,1,2]){
   const ctx={transcript:{preview:'Hallo',go:'Los'},kerstinAudio:{},thorstenAudio:{},tibbleAudio:[{},{preview:'a'},{preview:'a',go:'b'}][available]}
-  vm.runInNewContext(fs.readFileSync('voice.js','utf8')+'\nthis.active=!!narrators.tibble',ctx)
-  assert.equal(ctx.active,available===2)
+  vm.runInNewContext(fs.readFileSync('voice.js','utf8')+'\nthis.active=!!voiceBank.tibble;this.online=!!narrators.tibble',ctx)
+  assert.equal(ctx.active,available===2);assert.ok(ctx.online)
  }
 })
 
@@ -182,15 +182,70 @@ test('Erzeugung nutzt jeden Satz einmal, behält Zwischenschritte und versendet 
  assert.deepEqual(await generate(opts),pack)
  assert.deepEqual(calls,['Hallo','Bravo','Bravo'])
 })
-test('Nur ein passendes und vollständiges Offline-Sprachpaket kann aktiviert werden',()=>{
- const scope={atob}
- vm.runInNewContext(fs.readFileSync('voicepack.js','utf8'),scope)
- const lines={preview:'Guten Morgen',win:'Prima'}
- const audio=Buffer.concat([Buffer.from('ID3'),Buffer.alloc(730)]).toString('base64')
- const data={format:'lernland-tibble-v1',text:lines,clips:{preview:audio,win:audio}}
- assert.equal(scope.validateVoicePack(data,lines).win,audio)
- assert.throws(()=>scope.validateVoicePack(data,{...lines,win:'Anderer Text'}))
- assert.throws(()=>scope.validateVoicePack({...data,clips:{win:audio}},lines))
- assert.throws(()=>scope.validateVoicePack({...data,clips:{preview:audio,win:Buffer.alloc(830).toString('base64')}},lines))
+
+test('Webstimme funktioniert ohne Import und liefert ohne Schlüssel eine klare Rückmeldung',async t=>{
+ const {createServer}=require('./server.cjs')
+ const {onlineVoice}=require('./tibble.cjs')
+ const server=createServer(onlineVoice({request:null}))
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+ t.after(()=>server.close())
+ const url='http://127.0.0.1:'+server.address().port+'/api/tibble/'
+ assert.deepEqual(await (await fetch(url+'status')).json(),{enabled:false})
+ const res=await fetch(url+'preview',{method:'POST',headers:{'X-Lernland':'speech'}})
+ assert.equal(res.status,503);assert.deepEqual(await res.json(),{error:'disabled'})
+ const html=fs.readFileSync('spiel.html','utf8')
+ assert.ok(!html.includes('Sprachpaket auswählen'))
+ assert.ok(!html.includes('ELEVENLABS_API_KEY'))
+ assert.ok(!html.includes('xi-api-key'))
+})
+test('Webserver liefert nur feste Lerntexte, bündelt parallele Abrufe und nutzt den Cache nach einem Neustart',async t=>{
+ const {createServer}=require('./server.cjs'),{onlineVoice,text}=require('./tibble.cjs')
+ const dir=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'lernland-online-'))
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+ const requests=[]
+ const clip=Buffer.concat([Buffer.from('ID3'),Buffer.alloc(700)])
+ const request=async (route,body)=>{
+  requests.push({route,body})
+  if(route.startsWith('v2/voices'))return {voices:[{name:'Tibble Tink - Quirky & Zippy',voice_id:'demo'}]}
+  if(route==='v1/user/subscription')return {character_count:10,character_limit:5000,allowed_to_extend_character_limit:false}
+  assert.equal(route,'v1/text-to-speech/demo?output_format=mp3_44100_128')
+  assert.deepEqual(body,{text:text.preview,model_id:'eleven_multilingual_v2',language_code:'de'})
+  return clip
+ }
+ const config={dir,request,voiceId:''}
+ const server=createServer(onlineVoice(config))
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+ t.after(()=>server.close())
+ const url='http://127.0.0.1:'+server.address().port+'/api/tibble/'
+ const opts={method:'POST',headers:{'X-Lernland':'speech'}}
+ assert.deepEqual(await (await fetch(url+'status')).json(),{enabled:true})
+ assert.equal((await fetch(url+'preview')).status,405)
+ assert.equal((await fetch(url+'preview',{method:'POST'})).status,403)
+ assert.equal((await fetch(url+'preview',{...opts,body:'Zusatztext'})).status,400)
+ assert.equal((await fetch(url+'unbekannt',opts)).status,404)
+ assert.equal(requests.length,0)
+ const results=await Promise.all(Array.from({length:5},()=>fetch(url+'preview',opts)))
+ for(const response of results){
+  assert.equal(response.headers.get('content-type'),'audio/mpeg')
+  assert.ok(Buffer.from(await response.arrayBuffer()).equals(clip))
+ }
+ assert.ok((await onlineVoice(config).read('preview')).equals(clip))
+ assert.equal(requests.filter(req=>req.body).length,1)
+})
+test('Kein kostenpflichtiger Aufruf ohne Guthaben oder bei möglicher Zusatzabrechnung',async t=>{
+ const {onlineVoice}=require('./tibble.cjs')
+ const dir=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'lernland-guthaben-'))
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+ for(const [expected,allowed] of [['billing',true],['credit',false]]){
+  let charges=0
+  const request=async(route,body)=>{
+   if(body)charges++
+   if(route.startsWith('v2/voices'))return {voices:[{voice_id:'demo',name:'Tibble Tink'}]}
+   return {character_count:98,character_limit:100,allowed_to_extend_character_limit:allowed}
+  }
+  const service=onlineVoice({dir,request,voiceId:''})
+  await assert.rejects(service.read('preview'),{code:expected})
+  assert.equal(charges,0)
+ }
 })
 

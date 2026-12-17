@@ -66,14 +66,7 @@ function gate(){
   try{
    const result=await credentials(user,$('#secret').value,db.auth.salt)
    if(!form.isConnected||!modal.open)return
-   if(result.hash===db.auth.hash){
-    const voiceSetup=form.dataset.voiceSetup
-    admin(db.index,user)
-    if(voiceSetup){
-     const box=$('#voiceImport')
-     box.open=true;box.scrollIntoView?.({block:'center'})
-    }
-   }
+   if(result.hash===db.auth.hash)admin(db.index,user)
    else formError('Benutzername oder PIN stimmt nicht.')
   }catch(err){formError(err.message)}
  }

@@ -5,7 +5,7 @@ Deutschsprachiges Lernspiel für Kinder von 3 bis 8 Jahren. Zehn Welten enthalte
 ## Auf dem eigenen Gerät spielen
 
 1. [Projekt als ZIP herunterladen](https://github.com/morrismarvel777-blip/Lernapp_BLJ/archive/refs/heads/main.zip) und entpacken.
-2. **spiel.html** im Browser öffnen. Diese Einzeldatei enthält Bilder, Schrift, Stimmen und Spiele.
+2. Die bereitgestellte Webseite öffnen. Für den Offline-Betrieb mit Kerstin und Thorsten genügt die Datei **spiel.html**.
 3. Beim ersten Start als erwachsene Person Benutzername und vierstellige PIN wählen. Danach einen Rufnamen und das Geburtsdatum des Kindes eingeben. Über das Schloss lassen sich weitere Profile anlegen.
 4. **Abenteuer starten** antippen und die eigene Figur wählen. Für eine erste Runde eignen sich Zahlenland → Enten zählen und Buchstabenwald → Nachfahren.
 
@@ -24,18 +24,24 @@ Die [Kurzanleitung](Anleitung.txt) beschreibt die Übernahme älterer Spielstän
 
 Kerstin und Thorsten lesen die Aufgaben mit wählbarem Tempo vor. Die Sprechblase erscheint während der Wiedergabe. Die Sprachclips wurden vorab mit Piper erstellt. Die [Modellbeschreibung für Kerstin](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/kerstin/medium/MODEL_CARD) und die [Modellbeschreibung für Thorsten](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD) dokumentieren die Herkunft. Die App versendet keine Profildaten an Sprachdienste.
 
-Die SVG-Dateien für Landschaft, Karten, Begleiter und Spielmotive wurden vorab mit Codex erstellt. Die App lädt alle Ressourcen lokal. Für die Schrift Fredoka gilt die [SIL Open Font License](Fredoka-Lizenz.txt).
+Die SVG-Dateien für Landschaft, Karten, Begleiter und Spielmotive wurden vorab mit Codex erstellt. Bilder und Schrift lädt die App lokal. Für die Schrift Fredoka gilt die [SIL Open Font License](Fredoka-Lizenz.txt).
 
-### Tibble Tink einrichten
+### Tibble Tink auf der Webseite
 
-**Ton und Stimme → Tibble Tink einrichten** führt in den geschützten Erwachsenenbereich. Die Charakterstimme wird nach dem Laden aller 434 Ansagen auswählbar. Kerstin und Thorsten funktionieren unabhängig davon. Auf dem Tablet wird kein API-Schlüssel benötigt.
+Nach der Profilauswahl unter **Ton und Stimme → Tibble Tink** auf den Fuchs tippen. Die Hörprobe startet direkt. Die App speichert die neue Stimme beim Start der Wiedergabe. Im Erwachsenenbereich die Auswahl mit «Speichern & spielen» bestätigen. Ein Dateiimport entfällt. Kerstin und Thorsten stehen auch ohne Internet zur Verfügung.
 
-1. Auf einem Windows-PC mit Node.js ab Version 20 das entpackte Projekt öffnen. In ElevenLabs die Stimme **Tibble Tink – Quirky & Zippy** auswählen und die nutzungsbasierte Zusatzabrechnung ausschalten. Für das Erstellen sind Berechtigungen zum Lesen von Stimmen und Guthaben sowie für Text-to-Speech erforderlich.
-2. **Tibble-Tink.cmd** starten. Der Starter liest die lokale Benutzervariable ELEVENLABS_API_KEY oder fragt den Schlüssel bei Bedarf verdeckt für diesen Vorgang ab. Auf anderen Systemen mit gesetzter Umgebungsvariable `node tibble.cjs generate` verwenden. Bei mehrdeutiger Suche kann TIBBLE_VOICE_ID auf die passende Stimmen-ID gesetzt werden.
-3. Der Generator prüft den [Guthabenstatus](https://elevenlabs.io/docs/api-reference/user/subscription/get) und fordert über die [Sprachschnittstelle](https://elevenlabs.io/docs/api-reference/text-to-speech/convert/) nur die festen Lerntexte an. Die 432 verschiedenen Texte umfassen 12’439 Zeichen. Der tatsächliche Verbrauch hängt vom Anbieter ab. Bei zu wenig Guthaben oder möglicher Zusatzabrechnung stoppt der Generator. Bereits vorhandene Aufnahmen bleiben im lokalen Zwischenspeicher. Zum Fortsetzen denselben Starter erneut öffnen.
-4. Nach der Erzeugung enthalten die lokale Web-App und **spiel.html** alle Aufnahmen. Für die Installation auf einem anderen Gerät die erzeugte Datei **Tibble-Tink.lernland** im Erwachsenenbereich über **Sprachpaket auswählen** einlesen. Die App prüft die Vollständigkeit und speichert das Paket in IndexedDB. Dann anhören, das Profil speichern und unter **Ton und Stimme** die gewünschte Stimme wählen.
+#### Bereitstellung für alle Geräte
 
-Für eine einzelne Hörprobe gibt es `node tibble.cjs preview ../Tibble-Tink.mp3`. Mit `node tibble.cjs list` erhält man die lokale Textliste. `node tibble.cjs pack <Ordner>` verarbeitet vorhandene MP3-Dateien mit den Schlüsseln als Dateinamen. Anschliessend den Build ausführen. Beim Import einer fertigen Paketdatei verbraucht die App keine Credits. Die erzeugten Dateien tibble.js und spiel.html enthalten nach dem Build alle Aufnahmen. Vor einer öffentlichen Weitergabe die Nutzungsrechte prüfen. Niemals den Schlüssel einchecken.
+1. Den Node-Server mit `npm start` betreiben. In den privaten Servervariablen `ELEVENLABS_API_KEY` setzen und den Dienst neu starten. Das Konto benötigt Zugriff auf **Tibble Tink – Quirky & Zippy** und Berechtigungen zum Lesen der Stimmen, zum Abrufen des Guthabens und für Text-to-Speech. Die automatische Suche kann bei mehreren Treffern mit der optionalen Variable `TIBBLE_VOICE_ID` präzisiert werden. Der Server prüft dabei den Stimmennamen. [ElevenLabs-Authentifizierung](https://elevenlabs.io/docs/api-reference/authentication)
+2. Zusatzabrechnung deaktivieren. Der Server prüft vor einer neuen Aufnahme den [Guthabenstatus](https://elevenlabs.io/docs/api-reference/user/subscription/get) und stoppt bei möglicher Zusatzabrechnung, unklarem Status oder unzureichendem Kontingent. Für die öffentliche Seite ein eigenes Ausgabelimit für den Schlüssel setzen. Auch die Hörprobe kann Credits verbrauchen.
+3. Für einen dauerhaften Zwischenspeicher `TIBBLE_CACHE_DIR` auf einen beschreibbaren, persistenten Ordner setzen. Ohne diese Variable wird `.tibble-cache` im Projektverzeichnis verwendet. Geht dieser Ordner bei einer neuen Bereitstellung verloren, müssen Aufnahmen erneut erzeugt werden. Die Zusammenführung paralleler Anfragen gilt innerhalb eines Serverprozesses.
+4. Unter `/api/tibble/status` zeigt `enabled` an, ob ein Schlüssel konfiguriert ist. Die Hörprobe in der App prüft den tatsächlichen Zugriff. Fehlt der Zugang, bleibt die Auswahl gesperrt.
+
+Der Browser sendet nur den Bezeichner eines der 434 festen Lerntexte. Der Server prüft diesen Bezeichner, ruft beim ersten Abspielen die [ElevenLabs-Sprachausgabe](https://elevenlabs.io/docs/api-reference/text-to-speech/convert/) mit dem zugehörigen deutschen Satz auf und speichert das Ergebnis. Gleiche Sätze nutzen dieselbe MP3-Datei. Es gibt keine Schnittstelle für freie Texte. Namen, Geburtstage, PINs und Spielstände werden nicht an ElevenLabs gesendet. Der Schlüssel bleibt auf dem Server.
+
+#### Auf Windows ausprobieren
+
+Mit installiertem Node.js ab 20 **Tibble-Tink.cmd** starten. Der Starter liest die lokale Variable oder fragt den Schlüssel verdeckt für diesen Start ab. Das Fenster offen lassen und [die lokale Webseite](http://127.0.0.1:4181/) verwenden. Die Einzeldatei hat einen getrennten Spielstand. Frühere lokal gespeicherte Stimmen bleiben nutzbar.
 
 ## Entwicklung und Betrieb
 

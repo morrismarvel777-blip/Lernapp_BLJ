@@ -105,4 +105,4 @@ function nextRound(){play(id,g.bonusMode)}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline-Installation nicht verfügbar.'))
 function startApp(){home();if(!db.auth)setup()}
 if(db.tibbleInstalled&&!voiceBank.tibble)restoreVoice().then(startApp)
-else startApp()
+else{startApp();checkTibble()}

@@ -1,9 +1,9 @@
-// Die Stimmen sind vollständig lokal. Pro Ansage wird nur ein kurzer Clip dekodiert.
-let player, playId=0, previewing=false
-const narrators={kerstin:'Frauenstimme',thorsten:'Männerstimme'}
+// Lokale Stimmen und direkte Wiedergabe der festen Ansagen über den Lernland-Server.
+let player,playId=0,previewing=false,voiceRequest
+const narrators={kerstin:'Frauenstimme',thorsten:'Männerstimme',tibble:'Charakterstimme'}
 const voiceBank={kerstin:kerstinAudio,thorsten:thorstenAudio}
 function enableTibble(clips){
- if(Object.keys(transcript).every(k=>clips[k])){narrators.tibble='Charakterstimme';voiceBank.tibble=clips}
+ if(Object.keys(transcript).every(k=>clips[k]))voiceBank.tibble=clips
 }
 enableTibble(tibbleAudio)
 const speeds={slow:0.84,normal:1,fast:1.13}
@@ -11,45 +11,75 @@ const narrator=kid=>Object.hasOwn(narrators,kid.narrator)?kid.narrator:'kerstin'
 const tempo=kid=>Object.hasOwn(speeds,kid.tempo)?kid.tempo:'normal'
 function cancelSpeech(){
  hideCaption();++playId
+ voiceRequest?.abort();voiceRequest=null
  if(player){player.onplaying=player.onended=player.onerror=null;player.pause()}
+ if(previewing){
+  const sample=document.querySelector('#sample')
+  if(sample)sample.textContent='▶ Anhören'
+  voiceStatus('')
+ }
  previewing=false
 }
 function voiceStatus(text){
  const el=document.querySelector('#voiceStatus')
  if(el)el.textContent=text
 }
-function playClip(key,who,speed,after){
+async function playClip(key,who,speed,after,onStart){
  cancelSpeech()
  const current=playId
- const fail=()=>{
-  if(current!==playId)return
-  if(previewing)voiceStatus('Die Hörprobe konnte nicht starten. Tippe noch einmal auf Anhören.')
-  else if(screen==='game'&&!g.done&&$('#hint'))$('#hint').textContent='Tippe zum Vorlesen auf den Lautsprecher.'
-  finish()
- }
+ let finished=false
+ const demo=key==='preview'
+ previewing=demo
  const finish=()=>{
-  if(current!==playId)return
-  hideCaption();if(player)player.onplaying=player.onended=player.onerror=null
-  if(previewing){
+  if(current!==playId||finished)return
+  finished=true;voiceRequest=null
+  hideCaption()
+  if(player)player.onplaying=player.onended=player.onerror=null
+  if(demo){
    previewing=false
    const b=document.querySelector('#sample')
    if(b)b.textContent='▶ Anhören'
   }
   if(after)after()
  }
- previewing=key==='preview'
+ const fail=message=>{
+  if(current!==playId||finished)return
+  if(demo)voiceStatus(message)
+  else if(screen==='game'&&!g.done&&$('#hint'))$('#hint').textContent=message
+  finish()
+ }
+ const playbackError=()=>fail(demo?'Die Hörprobe konnte nicht starten. Tippe erneut auf Anhören.':'Tippe zum Vorlesen auf den Lautsprecher.')
+ const sample=document.querySelector('#sample')
+ if(demo&&sample)sample.textContent='■ Stopp'
+ const clip=voiceBank[who]?.[key]
+ let source
+ if(clip)source='data:audio/mpeg;base64,'+clip
+ else if(who==='tibble'){
+  const controller=voiceRequest=new AbortController()
+  if(demo)voiceStatus('Tibble Tink wird geladen …')
+  const timeout=setTimeout(()=>controller.abort(),45000)
+  try{
+   source=await webClip(key,controller.signal)
+  }catch(e){
+   const msg=Object.values(tibbleMessages).includes(e.message)?e.message:(tibbleNotice()||tibbleMessages.provider)
+   return fail(msg)
+  }finally{clearTimeout(timeout)}
+  if(current!==playId)return
+  voiceRequest=null
+ }else return playbackError()
  try{
-  const clip=voiceBank[who]?.[key]
-  if(!clip)throw Error('Ansage fehlt')
   player??=new Audio()
-  player.onplaying=()=>{if(current===playId)showCaption(key)}
-  player.onended=finish
-  player.onerror=fail
-  player.src='data:audio/mpeg;base64,'+clip
-  player.preservesPitch=true
+  player.onplaying=()=>{
+   if(current!==playId||finished)return
+   if(demo)voiceStatus('')
+   if(onStart){onStart();onStart=null}
+   showCaption(key)
+  }
+  player.onended=finish;player.onerror=playbackError
+  player.src=source;player.preservesPitch=true
   player.defaultPlaybackRate=player.playbackRate=speeds[speed]
-  player.play()?.catch(fail)
- }catch{fail()}
+  player.play()?.catch(playbackError)
+ }catch{playbackError()}
 }
 function say(key,after){
  if(!p.voice){if(after)after();return}
@@ -80,21 +110,25 @@ function praiseClip(fresh){
  return ({paint:'picture',money:'paid',robot:'goal',shop:'packed'})[id]||pick(['win1','win2','win3','win4'])
 }
 function speakerButtons(v){
- return Object.entries(narrators).map(([key,name],i)=>
-  '<button type="button" class="speaker" data-speaker="'+key+'" aria-pressed="'+(key===v)+'" onclick="selectSpeaker(this)">'+(key==='tibble'?companion(0):childPic(i))+'<strong>'+name+'</strong><span>'+(['Kerstin','Thorsten','Tibble Tink'][i])+'</span></button>'
- ).join('')
+ return Object.entries(narrators).map(([key,name],i)=>{
+  const character=key==='tibble'
+  const disabled=character&&!['local','online'].includes(tibbleState)
+  return '<button type="button" class="speaker" data-speaker="'+key+'" aria-pressed="'+(key===v)+'" onclick="selectSpeaker(this)"'+(disabled?' disabled':'')+'>'+
+   (character?companion(0):childPic(i))+'<strong>'+name+'</strong><span>'+(['Kerstin','Thorsten','Tibble Tink'][i])+'</span>'+
+   (character?'<small>'+tibbleLabel()+'</small>':'')+'</button>'
+ }).join('')
 }
 function voiceOptions(kid,adult=false){
  const faces=speakerButtons(narrator(kid))
  return '<section id="voicePanel" data-adult="'+adult+'"><h3>Wer liest vor?</h3><div class="speakers">'+faces+'</div>'+
+ '<p id="tibbleNotice" role="status">'+tibbleNotice()+'</p>'+
  '<label>Tempo<select id="tempo" onchange="changeTempo()">'+Object.keys(speeds).map((key,i)=>'<option value="'+key+'" '+(key===tempo(kid)?'selected':'')+'>'+['Langsam','Normal','Schneller'][i]+'</option>').join('')+'</select></label>'+
- '<button type="button" id="sample" onclick="sampleVoice()">▶ Anhören</button><div role="status" id="voiceStatus"></div>'+voiceImport(adult)+'</section>'
+ '<button type="button" id="sample" onclick="sampleVoice()">▶ Anhören</button><div role="status" id="voiceStatus"></div></section>'
 }
 function selectedNarrator(){return $('#voicePanel [aria-pressed="true"]').dataset.speaker}
 function sampleVoice(restart=false){
- if(previewing&&!restart){cancelSpeech();$('#sample').textContent='▶ Anhören';return}
+ if(previewing&&!restart){cancelSpeech();return}
  voiceStatus('')
- $('#sample').textContent='■ Stopp'
  playClip('preview',selectedNarrator(),$('#tempo').value)
 }
 function changeTempo(){
@@ -102,10 +136,17 @@ function changeTempo(){
  sampleVoice(true)
 }
 function selectSpeaker(b){
- for(let item of document.querySelectorAll('[data-speaker]'))item.setAttribute('aria-pressed',String(item===b))
- if($('#voicePanel').dataset.adult==='true')$('#voice').checked=true
- else{p.narrator=b.dataset.speaker;p.voice=true;save();header();updateSwitches()}
- sampleVoice(true)
+ if(b.disabled)return
+ function choose(){
+  if(!b.isConnected||!modal.open)return
+  for(const item of document.querySelectorAll('[data-speaker]'))item.setAttribute('aria-pressed',String(item===b))
+  if($('#voicePanel').dataset.adult==='true')$('#voice').checked=true
+  else{p.narrator=b.dataset.speaker;p.voice=true;save();header();updateSwitches()}
+ }
+ if(b.dataset.speaker==='tibble'&&!voiceBank.tibble){
+  // Erst nach wirklich begonnener Wiedergabe die bisherige Stimme ersetzen.
+  playClip('preview','tibble',$('#tempo').value,null,choose)
+ }else{choose();sampleVoice(true)}
 }
 function updateSwitches(){
  for(const key of ['sound','voice']){
@@ -126,6 +167,7 @@ function closeAudio(){
  if(screen==='game'&&!g.done&&p.voice)listen()
 }
 function soundSettings(){
+ checkTibble()
  cancelSpeech()
  pop('Ton und Stimme','<div class="switches">'+['sound','voice'].map(k=>'<button id="switch-'+k+'" type="button" onclick="changeSwitch(\''+k+'\')"></button>').join('')+'</div>'+voiceOptions(p)+btn('Fertig','closeAudio()','primary'))
  updateSwitches()

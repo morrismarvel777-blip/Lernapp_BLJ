@@ -1,4 +1,4 @@
-// Läuft ausschliesslich im Terminal der Erwachsenen, unabhängig vom Webserver.
+// Gemeinsame ElevenLabs-Anbindung für den Server und optionale lokale Audioexporte.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
 const text=JSON.parse(fs.readFileSync(path.join(__dirname,'lessons.js'),'utf8').split('\n')[0].replace(/^const transcript=/,''))
 const matches=name=>typeof name==='string'&&/^tibble tink(?:\s*[-–—]\s*quirky\s*(?:&|and)\s*zippy)?$/i.test(name.trim())
@@ -130,3 +130,68 @@ if(require.main===module)(async()=>{
  else console.log('node tibble.cjs preview <Ziel.mp3> | generate | list | pack <MP3-Ordner>')
 })().catch(err=>{console.error(err.message);process.exitCode=1})
 module.exports={matches,valid,text,generate,balance,resolveVoice,desktopSync}
+
+// Die Web-App darf nur einen Eintrag der festen Aufgabenliste anfordern.
+// Der Server hält die Stimme und die fertigen Aufnahmen für alle Profile bereit.
+function onlineVoice({
+ request=process.env.ELEVENLABS_API_KEY?.trim()?api():null,
+ dir=process.env.TIBBLE_CACHE_DIR||path.join(__dirname,'.tibble-cache'),
+ voiceId=process.env.TIBBLE_VOICE_ID?.trim()||''
+}={}){
+ const ready=new Map(),pending=new Map()
+ let voice,queue=Promise.resolve(),cooldown=0,lastProblem='busy'
+ const problem=code=>Object.assign(new Error(code),{code})
+ async function render(sentence){
+  if(!voice){
+   try{voice=await resolveVoice(request,voiceId)}
+   catch{throw problem('voice')}
+  }
+  const digest=value=>crypto.createHash('sha256').update(value).digest('hex')
+  const folder=path.join(dir,digest(voice+':'+model+':de').slice(0,20))
+  const file=path.join(folder,digest(sentence)+'.mp3')
+  let data
+  try{
+   await fs.promises.mkdir(folder,{recursive:true})
+   data=await fs.promises.readFile(file)
+  }catch(e){if(e.code!=='ENOENT')throw problem('storage')}
+  if(data&&valid(data))return data
+  if(Date.now()<cooldown)throw problem(lastProblem)
+  let account
+  try{account=await request('v1/user/subscription')}catch{throw problem('account')}
+  let credits
+  try{credits=balance(account)}catch{throw problem('billing')}
+  if(credits<sentence.length)throw problem('credit')
+  try{data=await speak(request,voice,sentence)}
+  catch{throw problem('provider')}
+  // Bei einem Speicherfehler bleibt der bezahlte Clip im Arbeitsspeicher.
+  try{
+   await fs.promises.writeFile(file+'.tmp',data)
+   await fs.promises.rename(file+'.tmp',file)
+  }catch{console.warn('Sprachaufnahme nur im Arbeitsspeicher verfügbar.')}
+  return data
+ }
+ async function read(key){
+  if(!Object.hasOwn(text,key))throw problem('unknown')
+  if(!request)throw problem('disabled')
+  const sentence=text[key]
+  if(ready.has(sentence))return ready.get(sentence)
+  if(pending.has(sentence))return pending.get(sentence)
+  if(pending.size>=8)throw problem('busy')
+  if(!voice&&Date.now()<cooldown)throw problem(lastProblem)
+  const job=queue.then(()=>render(sentence)).then(data=>{
+   ready.set(sentence,data)
+   return data
+  }).catch(err=>{
+   if(Date.now()>=cooldown){
+    lastProblem=err.code||'provider'
+    cooldown=Date.now()+15000
+   }
+   throw err
+  }).finally(()=>pending.delete(sentence))
+  pending.set(sentence,job)
+  queue=job.catch(()=>{})
+  return job
+ }
+ return {enabled:!!request,read}
+}
+module.exports.onlineVoice=onlineVoice
