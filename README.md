@@ -9,7 +9,7 @@ Deutschsprachiges Lernspiel für Kinder von 3 bis 8 Jahren. Zehn Welten enthalte
 3. Beim ersten Start als erwachsene Person Benutzername und vierstellige PIN wählen. Danach einen Rufnamen und das Geburtsdatum des Kindes eingeben. Über das Schloss lassen sich weitere Profile anlegen.
 4. **Abenteuer starten** antippen und die eigene Figur wählen. Für eine erste Runde eignen sich Zahlenland → Enten zählen und Buchstabenwald → Nachfahren.
 
-Die [Kurzanleitung](Anleitung.txt) beschreibt die Übernahme älterer Spielstände, die Installation und die Einstellungen.
+Bei der ersten Einrichtung brauchst du keine bisherige PIN. Wenn auf dem Gerät noch ein älterer Spielstand mit der damaligen Standard-PIN liegt, kannst du direkt eine eigene PIN wählen. Nur eine früher individuell geänderte PIN muss einmal bestätigt werden. Die [Kurzanleitung](Anleitung.txt) beschreibt die Übernahme älterer Spielstände, die Installation und die Einstellungen.
 
 ## Neu in dieser Version
 

@@ -2731,7 +2731,7 @@ function normalName(value){return value.trim().normalize('NFC')}
 const validName=value=>/^[\p{L}][\p{L}\p{M} .’'-]{0,21}$/u.test(value)
 const authFields=(setup=false)=>
  '<label>Benutzername<input id="username" minlength="2" maxlength="24" required autocomplete="off" autocapitalize="none"></label>'+
- '<label>'+(setup?'Eigene PIN':'PIN')+'<input id="secret" type="password" inputmode="numeric" autocomplete="off" required pattern="[0-9]{4}" maxlength="4" placeholder="4 Ziffern"></label>'+
+ '<label>'+(setup?'Neue PIN':'PIN')+'<input id="secret" type="password" inputmode="numeric" autocomplete="off" required pattern="[0-9]{4}" maxlength="4" placeholder="4 Ziffern"></label>'+
  (setup?'<label>PIN wiederholen<input id="confirmPIN" type="password" required inputmode="numeric" autocomplete="off" maxlength="4"></label>':'')
 const birthField=(kid={},i=0)=>'<label>Geburtsdatum'+(kid.name?' · '+kid.name:'')+'<input type="date" id="birth'+i+'" value="'+(kid.birth||'')+'" required></label>'
 const formError=msg=>{const el=$('dialog [role=alert]');if(el){el.textContent=msg;el.scrollIntoView?.({block:'nearest'})}}
@@ -2749,16 +2749,23 @@ async function credentials(username,pin,salt){
  return {salt:btoa(String.fromCharCode(...saltBytes)),hash:btoa(String.fromCharCode(...new Uint8Array(bytes)))}
 }
 function setup(){
- const old=db.kids.length>0
- pop(old?'Spielstände übernehmen':'Für Erwachsene · 1 von 2',
- '<p>'+(old?'Bestätige die bisherige PIN und lege deinen Zugang fest. Sterne und Profile bleiben erhalten.':'Richte Lernland auf diesem Gerät ein. Merke dir den Namen und die PIN. Es gibt keine Wiederherstellung per E-Mail.')+'</p>'+
+ if(db.auth)return gate()
+ const hasProfiles=db.kids.length>0
+ // Die alte Version erzeugte ein Profil mit einer vorgegebenen PIN.
+ const legacyPin=String(db.pin??'')
+ const needsPrevious=hasProfiles&&legacyPin!==''&&legacyPin!=='4826'
+ const intro=needsPrevious
+  ?'Bestätige die PIN, die du in der früheren Version selbst festgelegt hast. Wähle dann einen Benutzernamen und eine neue PIN.'
+  :'Wähle einen Benutzernamen und eine eigene PIN mit vier Ziffern. Beides brauchst du später für den Erwachsenenbereich.'
+ pop('Für Erwachsene · 1 von 2',
+ '<p>'+intro+'</p>'+(hasProfiles?'<p>Deine Profile und Sterne bleiben erhalten.</p>':'')+
  '<button type="button" id="sample" data-label="▶ Fips anhören" onclick="previewFips()">▶ Fips anhören</button><div role="status" id="voiceStatus"></div>'+
- '<form id="setup">'+(old?'<label>Bisherige PIN<input id="previous" type="password" inputmode="numeric" maxlength="4" required></label>':'')+authFields(true)+
+ '<form id="setup">'+(needsPrevious?'<label>Bisherige PIN<input id="previous" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4" required></label>':'')+authFields(true)+
  '<p role="alert"></p><button class="primary">Weiter '+arrow+'</button></form>')
  $('#setup').onsubmit=async e=>{
   e.preventDefault()
   const form=e.target,user=normalName($('#username').value),pin=$('#secret').value
-  if(old&&$('#previous').value!==db.pin)return formError('Die bisherige PIN stimmt nicht.')
+  if(needsPrevious&&$('#previous').value!==legacyPin)return formError('Die bisherige PIN stimmt nicht.')
   if(user.length<2)return formError('Wähle einen Benutzernamen mit mindestens zwei Zeichen.')
   if(pin!==$('#confirmPIN').value)return formError('Die beiden PINs stimmen nicht überein.')
   try{
@@ -2769,8 +2776,8 @@ function setup(){
 }
 function firstChild(auth){
  const old=db.kids.length>0
- pop(old?'Geburtstage ergänzen':'Kinderprofil · 2 von 2',
- '<p>Ein Rufname genügt. Geburtsdatum und Spielstand bleiben in diesem Browser. Lernland ist für Kinder von 3 bis 8 Jahren gedacht.</p>'+
+ pop(old?'Geburtsdaten · 2 von 2':'Kinderprofil · 2 von 2',
+ '<p>'+(old?'Prüfe die Geburtsdaten der Kinder und ergänze fehlende Angaben. So passt Lernland die Aufgaben an das Alter an.':'Ein Rufname genügt. Geburtsdatum und Spielstand bleiben in diesem Browser. Lernland ist für Kinder von 3 bis 8 Jahren gedacht.')+'</p>'+
  '<form id="childSetup">'+(old?db.kids.map(birthField).join(''):'<label>Name<input required maxlength="14" id="firstName"></label>'+birthField()+
  '<fieldset><legend>Wähle eine Figur</legend>'+[0,1].map(i=>'<label class="firstPic">'+childPic(i)+'<input name="figure" type="radio" value="'+i+'" '+(!i?'checked':'')+'></label>').join('')+'</fieldset>')+
  '<p role="alert"></p><button class="primary">Speichern und starten</button></form>')

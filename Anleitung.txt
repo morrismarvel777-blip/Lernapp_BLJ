@@ -4,7 +4,7 @@ Erster Start
 Entpacke das Projekt und öffne spiel.html direkt im Browser. Bei einer neuen Einrichtung legst du einen Benutzernamen und eine PIN aus vier Ziffern fest. Merke dir beide Angaben. Für das Kind genügen Rufname und Geburtsdatum. Die Figur kannst du später im Baumhaus ändern.
 
 Bisherige Spielstände
-Die ältere Fassung verwendete anfangs die PIN 4826. Wenn du sie geändert hast, gilt deine eigene bisherige PIN. Schliesse ältere Lernland-Tabs vor der Übernahme. Öffne die neue Version im selben Browser und an derselben Adresse. Bestätige einmalig die alte PIN und gib den neuen Zugang sowie die Geburtsdaten an. Die Sterne bleiben erhalten. Bei einem Wechsel von Datei zu Webseite oder auf einen anderen Server wird ein eigener Speicher verwendet.
+Öffne die neue Version im selben Browser und an derselben Adresse. Wenn du noch keine eigene PIN festgelegt hast, wählst du direkt einen Benutzernamen und eine neue PIN. Nur wenn du die vorgegebene PIN in der alten Version geändert hast, fragt Lernland einmal nach deiner bisherigen PIN. Prüfe anschliessend die Geburtsdaten und tippe auf «Speichern und starten». Profile, Sterne und angefangene Aufgaben bleiben erhalten.
 
 Spielen
 Tippe auf Abenteuer starten und dein Bild. Zum Ausprobieren eignen sich Enten zählen, Nachfahren und Schuhe binden. Der allgemeine Zurück-Pfeil lässt eine offene Runde bestehen. Auf der Karte führt Weiterüben zur Übersicht. Ein Ausrufezeichen steht für eine offene Runde. Ein roter Pfeil bedeutet drei Fehlversuche, ein orangefarbenes Häkchen einen Erfolg mit Hilfe. Bei fehlerfreier Wiederholung verschwindet die Markierung.

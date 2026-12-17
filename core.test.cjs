@@ -5,6 +5,50 @@ const vm=require('node:vm')
 const core=require('./core.js')
 const profile=()=>({age:4,birth:'2020-08-20',stats:{},stars:0})
 const make=()=>({title:'Wort',items:['U','K','H'],answer:['K','U','H'],l:0})
+
+function setupDialog(db){
+ const fields={'#pin':{},'#setup':{isConnected:true},'#username':{value:'Test'},'#secret':{value:'0352'},'#confirmPIN':{value:'0352'}}
+ const state={db,arrow:'',modal:{open:true},$:key=>fields[key],pop(title,html){state.html=html}}
+ vm.createContext(state)
+ vm.runInContext(fs.readFileSync('account.js','utf8'),state)
+ state.credentials=async()=>({hash:'test'})
+ state.firstChild=()=>{state.next=true}
+ fields['dialog [role=alert]']={}
+ state.alert=fields['dialog [role=alert]']
+ state.setup()
+ state.submit=previous=>{
+  if(previous!==undefined)fields['#previous']={value:previous}
+  return fields['#setup'].onsubmit({preventDefault(){},target:fields['#setup']})
+ }
+ return state
+}
+test('Erste Einrichtung und Übernahme ohne individuelle PIN fragen nur nach einer neuen PIN',async()=>{
+ for(const db of [{kids:[]},{kids:[profile()]},{kids:[profile()],pin:''},{kids:[profile()],pin:'4826'},{kids:[profile()],pin:4826}]){
+  const dialog=setupDialog(db)
+  assert.doesNotMatch(dialog.html,/previous|bisherige PIN|4826/i)
+  assert.match(dialog.html,/Neue PIN/)
+  await dialog.submit()
+  assert.ok(dialog.next)
+  assert.equal(db.auth,undefined)
+ }
+})
+test('Eine geänderte alte PIN muss vor der Übernahme bestätigt werden',async()=>{
+ const db={kids:[profile()],pin:'0764'}
+ const dialog=setupDialog(db)
+ assert.match(dialog.html,/id="previous"/)
+ assert.doesNotMatch(dialog.html,/0764/)
+ await dialog.submit('4826')
+ assert.match(dialog.alert.textContent,/bisherige PIN/)
+ assert.ok(!dialog.next)
+ assert.equal(db.pin,'0764')
+ await dialog.submit('0764')
+ assert.ok(dialog.next)
+})
+test('Ein bereits eingerichteter Zugang öffnet die Anmeldung statt der Ersteinrichtung',()=>{
+ const dialog=setupDialog({kids:[profile()],auth:{hash:'test'}})
+ assert.match(dialog.html,/id="pin"/)
+ assert.doesNotMatch(dialog.html,/previous|confirmPIN/)
+})
 test('Alter, ungültige Eingaben und Geburtstag mit bestehendem Fortschritt',()=>{
  const p=profile()
  p.stats.word={wins:5,level:1,run:2}
