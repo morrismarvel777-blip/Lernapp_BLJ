@@ -1,0 +1,123 @@
+// Beide Stimmen sind vollständig lokal. Pro Ansage wird nur ein kurzer Clip dekodiert.
+let player, playId=0, previewing=false
+const narrators={kerstin:'Frauenstimme',thorsten:'Männerstimme'}
+const speeds={slow:0.84,normal:1,fast:1.13}
+const narrator=kid=>Object.hasOwn(narrators,kid.narrator)?kid.narrator:'kerstin'
+const tempo=kid=>Object.hasOwn(speeds,kid.tempo)?kid.tempo:'normal'
+function cancelSpeech(){
+ ++playId
+ if(player){player.onended=player.onerror=null;player.pause()}
+ previewing=false
+}
+function voiceStatus(text){
+ const el=document.querySelector('#voiceStatus')
+ if(el)el.textContent=text
+}
+function playClip(key,who,speed,after){
+ cancelSpeech()
+ const current=playId
+ const fail=()=>{
+  if(current!==playId)return
+  if(previewing)voiceStatus('Die Hörprobe konnte nicht starten. Tippe noch einmal auf Anhören.')
+  else if(screen==='game'&&!g.done&&$('#hint'))$('#hint').textContent='Tippe zum Vorlesen auf den Lautsprecher.'
+  finish()
+ }
+ const finish=()=>{
+  if(current!==playId)return
+  if(player)player.onended=player.onerror=null
+  if(previewing){
+   previewing=false
+   const b=document.querySelector('#sample')
+   if(b)b.textContent='▶ Anhören'
+  }
+  if(after)after()
+ }
+ previewing=key==='preview'
+ try{
+  const clip=(who==='thorsten'?thorstenAudio:kerstinAudio)[key]
+  if(!clip)throw Error('Ansage fehlt')
+  player??=new Audio()
+  player.onended=finish
+  player.onerror=fail
+  player.src='data:audio/mpeg;base64,'+clip
+  player.preservesPitch=true
+  player.defaultPlaybackRate=player.playbackRate=speeds[speed]
+  player.play()?.catch(fail)
+ }catch{fail()}
+}
+function say(key,after){
+ if(!p.voice){if(after)after();return}
+ playClip(key,narrator(p),tempo(p),after)
+}
+function instruction(k,round){
+ // Die Frage wird als ganzer Satz gesprochen. Keine Emoji-Namen oder Lösungen vorlesen.
+ if(quiz[k]){
+  const index=quiz[k].slice(1).findIndex(row=>row.split('|')[0]===round.cue)
+  return k+index
+ }
+ if(['letter','word','syllable'].includes(k)){
+  return k+words.findIndex(row=>row.startsWith(round.cue.split(' ')[0]+' '))
+ }
+ if(k==='trace')return 'trace'+round.letter
+ if(k==='money')return 'money'+round.cost
+ if(k==='minus')return 'minus'+round.b
+ return k
+}
+function hintClip(){
+ if(id==='count'&&g.tapped===g.answer[0])return 'tip_last'
+ return ['count','robot','word','numbers','trace','paint','shop','plus','minus','music'].includes(id)?'tip_'+id:'retry'
+}
+function praiseClip(fresh){
+ if(fresh)return 'sticker'
+ return ({paint:'picture',money:'paid',robot:'goal',shop:'packed'})[id]||pick(['win1','win2','win3','win4'])
+}
+function voiceOptions(kid,adult=false){
+ const v=narrator(kid)
+ const faces=Object.entries(narrators).map(([key,name],i)=>
+  '<button type="button" class="speaker" data-speaker="'+key+'" aria-pressed="'+(key===v)+'" onclick="selectSpeaker(this)">'+childPic(i)+'<strong>'+name+'</strong><span>'+(i?'Thorsten':'Kerstin')+'</span></button>'
+ ).join('')
+ return '<section id="voicePanel" data-adult="'+adult+'"><h3>Wer liest vor?</h3><div class="speakers">'+faces+'</div>'+
+ '<label>Tempo<select id="tempo" onchange="changeTempo()">'+Object.keys(speeds).map((key,i)=>'<option value="'+key+'" '+(key===tempo(kid)?'selected':'')+'>'+['Langsam','Normal','Schneller'][i]+'</option>').join('')+'</select></label>'+
+ '<button type="button" id="sample" onclick="sampleVoice()">▶ Anhören</button><div role="status" id="voiceStatus"></div></section>'
+}
+function selectedNarrator(){return $('#voicePanel [aria-pressed="true"]').dataset.speaker}
+function sampleVoice(restart=false){
+ if(previewing&&!restart){cancelSpeech();$('#sample').textContent='▶ Anhören';return}
+ voiceStatus('')
+ $('#sample').textContent='■ Stopp'
+ playClip('preview',selectedNarrator(),$('#tempo').value)
+}
+function changeTempo(){
+ if($('#voicePanel').dataset.adult!=='true'){p.tempo=$('#tempo').value;save()}
+ sampleVoice(true)
+}
+function selectSpeaker(b){
+ for(let item of document.querySelectorAll('[data-speaker]'))item.setAttribute('aria-pressed',String(item===b))
+ if($('#voicePanel').dataset.adult==='true')$('#voice').checked=true
+ else{p.narrator=b.dataset.speaker;p.voice=true;save();header();updateSwitches()}
+ sampleVoice(true)
+}
+function updateSwitches(){
+ for(const key of ['sound','voice']){
+  const b=$('#switch-'+key)
+  b.textContent=(key==='sound'?'Klänge ':'Vorlesen ')+(p[key]?'an':'aus')
+  b.setAttribute('aria-pressed',String(p[key]))
+ }
+}
+function changeSwitch(k){
+ p[k]=!p[k];save();header();updateSwitches()
+ if(k==='sound'){tone();return}
+ if(p.voice)sampleVoice(true)
+ else{cancelSpeech();$('#sample').textContent='▶ Anhören';voiceStatus('')}
+}
+function closeAudio(){
+ cancelSpeech()
+ modal.close()
+ if(screen==='game'&&!g.done&&p.voice)listen()
+}
+function soundSettings(){
+ cancelSpeech()
+ pop('Ton und Stimme','<div class="switches">'+['sound','voice'].map(k=>'<button id="switch-'+k+'" type="button" onclick="changeSwitch(\''+k+'\')"></button>').join('')+'</div>'+voiceOptions(p)+btn('Fertig','closeAudio()','primary'))
+ updateSwitches()
+ modal.scrollTop=0
+}

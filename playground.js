@@ -11,9 +11,9 @@ function token(x){
 const memoryPics=['🍎','🐟','🌷','🐥','🤖','🏠','🐲','🍋']
 const isMulti=()=>g.answer?.length>1||id==='pattern'
 function listen(){
- const text=g.title+' '+(id==='count'?'Tippe die Enten zum Zählen an.':g.letter||g.cue||'')
- if(!p.voice){pop('Vorlesen', '<p>Möchtest du die Aufgabe hören?</p>'+btn('Vorlesen einschalten','p.voice=true;save();modal.close();listen()','primary'));return}
- speak(text)
+ if(!p.voice){soundSettings();return}
+ const round=g
+ say(instruction(id,g),()=>{if(g===round&&screen==='game'&&id==='music'&&!g.done&&!g.used.length)melody()})
 }
 function makeRound(k,l){
  let round,tag,prev=p.stats[world+'-'+k]?.prev
@@ -68,7 +68,7 @@ function swim(b){
  if(g.done||b.disabled)return
  b.disabled=true;g.tapped=(g.tapped||0)+1
  b.insertAdjacentHTML('beforeend','<b>'+g.tapped+'</b>')
- tone(405+g.tapped*21);speak(String(g.tapped))
+ tone(405+g.tapped*21);say('n'+g.tapped)
 }
 function fillTray(){
  let slots=$('#slots')
@@ -104,9 +104,10 @@ function renderChoices(){
   fillTray()
   if(id!=='music')document.querySelectorAll('.option').forEach((node,i)=>handleDrag(node,$('#slots'),()=>answer(i)))
  }
- if(id==='music')melody()
+ if(id==='music'&&!p.voice)melody()
 }
 function melody(){
+ cancelSpeech()
  const current=g
  g.answer.forEach((x,i)=>{
   const pos=g.items.indexOf(x)
@@ -161,7 +162,7 @@ function retry(b){
   let idx=g.items.findIndex((v,i)=>v===g.answer[g.used.length]&&!document.querySelectorAll('.option')[i]?.disabled)
   if(idx>=0)document.querySelectorAll('.option')[idx]?.animate([{outline:'5px solid #fac534'},{outline:'0 solid transparent'}],1600)
  }
- tone(285);speak(tip)
+ tone(285);say(hintClip())
 }
 function win(){
  if(g.done)return
@@ -173,7 +174,7 @@ function win(){
  save();header();[523,659,784,1046].forEach((f,i)=>tone(f,.33,i*.11))
  const fresh=!had&&stamp(world),next=worlds[world].slice(3).find(([,k])=>!p.stats[world+'-'+k]?.wins)
  const title=fresh?'Dein neues Bild!':id==='paint'?'Dein Bild hängt im Baumhaus!':id==='money'?'Genau bezahlt!':id==='plus'||id==='minus'?g.cue+' = '+g.answer[0]:id==='count'?(g.answer[0]===1?'Eine Ente!':g.answer[0]+' Enten!'):id==='word'?g.answer.join('')+'!':id==='robot'?'Ziel erreicht!':id==='shop'?'Alles eingepackt!':pick(['Geschafft!','Gut gemacht, '+p.name+'!','Das sitzt!'])
- speak(title+(fresh?' Das Bild kommt in dein Album.':' Ein Stern für dich.'))
+ say(praiseClip(fresh))
  $('#hint').textContent=''
  $('#board').inert=true
  let message='<div class="won"><div class="prize">'+(fresh?landmark(world):star())+'</div><h2>'+title+'</h2><p>'+(fresh?stamps[world]+' · ':'')+'+1 Stern'+(p.stars<=8?' · Neu im Baumhaus '+rewards[p.stars-1]:'')+'</p>'+
@@ -212,7 +213,7 @@ function countFruit(b){
   b.classList.add('gone')
   if(g.apples===g.b)$('#fruitTip').textContent='Wie viele Äpfel sind noch da?'
  }else b.insertAdjacentHTML('beforeend','<b>'+g.apples+'</b>')
- tone((minus?690:460)+(minus?-14:18)*g.apples);speak(String(g.apples))
+ tone((minus?690:460)+(minus?-14:18)*g.apples);say('n'+g.apples)
 }
 function drawShop(){
  $('#board').innerHTML='<div class="priceTag">'+token(g.product)+'<strong>'+g.cost+' Fr.</strong></div><div class="tray purse"></div><p class="help">Ziehe das Geld ins Feld oder tippe die Münzen an.</p><div class="options money">'+g.items.map((v,i)=>btn(svg(coin(v)),'pay('+i+')','option',v+' Franken')).join('')+'</div>'+btn('Neu legen','resetPurse()')
@@ -229,7 +230,7 @@ function pay(i){
  if(sum>g.cost){
   g.miss=true
   const msg='Das ist zu viel. Nimm eine kleinere Münze.'
-  $('#hint').textContent=msg;speak(msg);tone(280);return
+  $('#hint').textContent=msg;say('tip_money');tone(280);return
  }
  $('#hint').textContent='';g.used.push(value);refreshPurse();tone(800+value*42)
  if(sum===g.cost)win()

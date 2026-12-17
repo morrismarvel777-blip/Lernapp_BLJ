@@ -1,7 +1,7 @@
 document.querySelector('#land').innerHTML=definitions()+landscape()
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog')
 const animals=['🦊','🐱','🐶','🐼','🐲'],avatars=['👧','👦','👩🏽‍🦱','🧒🏿','👱‍♀️','🧑🏻','👧🏽','👦🏾']
-const profile=(name,age,avatar)=>({name,age,avatar,pet:0,stars:0,stats:{},disabled:[],sound:true,voice:false,limit:0,seconds:0,decor:[],hat:''})
+const profile=(name,age,avatar)=>({name,age,avatar,pet:0,stars:0,stats:{},disabled:[],sound:true,voice:false,narrator:'kerstin',tempo:'normal',limit:0,seconds:0,decor:[],hat:''})
 const key='lernland-v1'
 let loaded
 try{loaded=JSON.parse(localStorage.getItem(key))}catch{}
@@ -13,12 +13,12 @@ function tone(f=560,d=.14,delay=0){
  const o=context.createOscillator(),gain=context.createGain(),t=context.currentTime+delay
  o.frequency.value=f;o.connect(gain);gain.connect(context.destination);gain.gain.setValueAtTime(.09,t);gain.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)
 }
-function speak(t){window.speechSynthesis?.cancel();if(p.voice&&window.speechSynthesis){let u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.87;speechSynthesis.speak(u)}}
 const btn=(label,action,cls='',title='')=>`<button type="button" class="${cls}" onclick="${action}" ${title?'aria-label="'+title+'" title="'+title+'"':''}>${label}</button>`
 const icon=d=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
 const lock=icon('M7 10V7a5 5 0 0110 0v3 M5 10h14v11H5z M12 15v2'),back=icon('M20 12H4M11 5l-7 7 7 7'),arrow=icon('M4 12h16m-7-7 7 7-7 7')
-function show(s,html){modal.close();window.speechSynthesis?.cancel();screen=s;document.body.className=s;header();main.innerHTML=html;window.scrollTo(0,0)}
-function pop(title,html){modal.innerHTML=btn('×','modal.close()','close round','Schliessen')+'<h2>'+title+'</h2>'+html;if(!modal.open)modal.showModal()}
+function show(s,html){modal.close();cancelSpeech();screen=s;document.body.className=s;header();main.innerHTML=html;window.scrollTo(0,0)}
+function pop(title,html){cancelSpeech();modal.innerHTML=btn('×','modal.close()','close round','Schliessen')+'<h2>'+title+'</h2>'+html;if(!modal.open)modal.showModal()}
+modal.addEventListener('close',()=>{if(previewing&&!modal.open)cancelSpeech()})
 const total=w=>worlds[w].slice(3).reduce((sum,[,k])=>sum+(p.stats[w+'-'+k]?.wins||0),0)
 const totalWorlds=()=>worlds.filter((_,i)=>total(i)).length
 function level(k){return p.stats[world+'-'+k]?.level??Math.floor((p.age-3)/2)}
@@ -26,8 +26,6 @@ function switchKid(i){db.index=i;p=db.kids[i];save();home()}
 const rewards=['🌻','🎩','🪴','👑','🧸','🎀','🛴','🎈']
 function bonus(){if(p.stars>=5&&!p.disabled.includes(5)){world=5;play('memory',true)}else pop('Bonusspiel','Sammle noch '+(5-p.stars)+' ⭐ für das Tier-Memory.')}
 function equip(i){if(p.stars<=i)return pop('Noch gesperrt','Noch '+(i+1-p.stars)+' Sterne bis '+rewards[i]);let item=rewards[i];if([1,3,5].includes(i))p.hat=p.hat===item?'':item;else p.decor=p.decor.includes(item)?p.decor.filter(x=>x!==item):[...p.decor,item];save();room()}
-const toggle=(key,label,fn)=>btn(label+' '+(p[key]?'an':'aus'),"p."+key+"=!p."+key+";save();header();"+fn,p[key]?'selected':'')
-function soundSettings(){pop('Ton und Stimme',toggle('sound','Klänge','soundSettings();tone()')+toggle('voice','Vorlesen',"soundSettings();speak('Hallo "+p.name+"')"))}
 function gate(){pop('Für Erwachsene','<form id="pin"><label>PIN eingeben<input type="password" inputmode="numeric" maxlength="4" required autocomplete="off"></label><p role="alert"></p><button class="primary">Öffnen</button></form>');$('#pin input').focus();$('#pin').onsubmit=e=>{e.preventDefault();if($('#pin input').value===db.pin)admin();else $('#pin p').textContent='Diese PIN stimmt nicht.'}}
 function admin(i=db.index){
  const kid=db.kids[i]||profile('',5,1)
@@ -38,6 +36,7 @@ function admin(i=db.index){
  <label>Minuten pro Tag (0 = frei)<input id="limit" type="number" required min="0" max="1440" value="${kid.limit}"></label>
  <p>Heute gespielt · ${kid.day===new Date().toDateString()?Math.floor(kid.seconds/60):0} Min.</p>
  <label>Klänge<input id="sounds" type="checkbox" ${kid.sound?'checked':''}></label><label>Vorlesen<input id="voice" type="checkbox" ${kid.voice?'checked':''}></label>
+ ${voiceOptions(kid,true)}
  <h3>Welten und Fortschritt</h3>${worlds.map(([name,a,,...list],j)=>`<details><summary>${a} ${name}</summary>${list.map(([t,k])=>{let s=kid.stats[j+'-'+k];return '<p>'+t+' · '+(s?.wins||0)+' ⭐'+(s?' · Stufe '+(s.level+1):'')+'</p>'}).join('')}</details><label>Aktiv<input type="checkbox" class="enabled" ${kid.disabled.includes(j)?'':'checked'}></label>`).join('')}
  <label>Neue PIN<input id="newPin" type="password" inputmode="numeric" pattern="[0-9]{4}" placeholder="4 Ziffern" maxlength="4"></label>
  <p role="alert"></p><button class="primary">Speichern & spielen</button></form>`+(db.kids[i]&&db.kids.length>1?btn('Profil löschen','removeKid('+i+')'):''))
@@ -46,7 +45,7 @@ function admin(i=db.index){
  const name=$('#edit input').value.trim(),disabled=Array.from(document.querySelectorAll('.enabled')).flatMap((el,j)=>el.checked?[]:[j])
  if(!name||disabled.length===10){$('#edit p[role]').textContent='Bitte Name und mindestens eine Welt wählen.';return}
  if(kid.age!==+$('#age').value)Object.values(kid.stats).forEach(s=>{s.level=Math.floor((+$('#age').value-3)/2);s.run=0})
- Object.assign(kid,{name,age:+$('#age').value,avatar:$('#face').selectedIndex,limit:+$('#limit').value,disabled,sound:$('#sounds').checked,voice:$('#voice').checked})
+ Object.assign(kid,{name,age:+$('#age').value,avatar:$('#face').selectedIndex,limit:+$('#limit').value,disabled,sound:$('#sounds').checked,voice:$('#voice').checked,narrator:selectedNarrator(),tempo:$('#tempo').value})
  db.kids[i]=kid;db.pin=$('#newPin').value||db.pin;switchKid(i)
  }
 }

@@ -11,7 +11,7 @@ Für die Installation auf einem anderen Gerät müssen die HTML-, CSS-, JS-, SVG
 
 Erwachsenenbereich
 Tippe auf das Schloss. Die Start-PIN ist 4826. Bitte ändere sie vor der Nutzung durch Kinder. Verwende keine wichtige PIN. Die PIN ist eine einfache Kindersperre und liegt zusammen mit den Profilen unverschlüsselt im lokalen Browserspeicher.
-Das Beispielprofil Mia kann umbenannt werden. Wähle Name, Alter, Bild, Tageslimit, Klänge, Vorlesen und verfügbare Welten. Speichere unten im Formular. Über das Profilbild auf der Startseite wechselt ihr zwischen Kindern. Für die Sprachausgabe wird eine deutsche Stimme des Geräts oder Browsers benötigt. Sie ist anfangs ausgeschaltet.
+Das Beispielprofil Mia kann umbenannt werden. Wähle Name, Alter, Bild, Tageslimit, Klänge, Vorlesen und verfügbare Welten. Speichere unten im Formular. Über das Profilbild auf der Startseite wechselt ihr zwischen Kindern. Das Vorlesen ist anfangs aus. Tippe auf den Lautsprecher und wähle die Frauenstimme Kerstin oder die Männerstimme Thorsten. Die Auswahl schaltet das Vorlesen ein. Mit „Anhören“ kannst du die Stimme testen. Wähle das Tempo und tippe auf „Fertig“. Die Stimme und das Tempo gelten für das jeweilige Profil. Unter „Vorlesen aus“ bleiben die Klänge separat einstellbar. Beide Stimmen sind synthetisch erzeugt und funktionieren offline. Der Name des Kindes bleibt im Bild und wird nicht gesprochen.
 
 Spielfortschritt
 Drei verschiedene gelöste Spiele pro Welt schalten ein Bild im Album frei. Frühere Erfolge zählen mit. „Noch mal“ startet eine weitere Runde desselben Spiels. „Weiter“ führt zu einem neuen Thema.

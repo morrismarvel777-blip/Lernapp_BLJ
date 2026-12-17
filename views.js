@@ -32,18 +32,18 @@ function home(){
  btn('<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M6 7Q6 1 13 4L35 18Q40 22 35 26L13 40Q6 43 6 37Z" fill="#fffdf0" stroke="#a94b11" stroke-width="3"/></svg>Abenteuer starten','mapView()','start')+
  btn(svg(hutPic,'-3 -1 108 104')+'<span>Baumhaus</span>','room()','side tree','Mein Baumhaus')+
  btn(svg(bookPic,'-3 -1 108 104')+'<span>Mein Album</span>','album()','side album','Mein Album, '+stampCount()+' von 10 Bildern'))
- speak('Hoi, '+p.name+'! Kommst du mit?')
+ say('home')
 }
 function greet(b){
  let speech=b.querySelector('.speech')
  let msg=pick(['Komm mit!','Zum See?','Auf geht’s!','Hoi, '+p.name+'!'].filter(s=>s!==speech.textContent))
- speech.textContent=msg;speak(msg);tone(644);tone(790,.2,.12)
+ speech.textContent=msg;say(({'Komm mit!':'come','Zum See?':'lake','Auf geht’s!':'go'})[msg]||'hello');tone(644);tone(790,.2,.12)
  b.querySelector('.friend').animate([{transform:'translateY(0)'},{transform:'translateY(-8%) rotate(-6deg)'},{transform:'translateY(0)'}],{duration:500})
 }
 function mapView(){
  world=-1
  show('map','<h1>Abenteuerkarte</h1><div class="atlas"></div>')
- renderAtlas();speak('Wohin gehen wir?')
+ renderAtlas();say('map')
 }
 let compact=false
 function renderAtlas(){
@@ -61,7 +61,7 @@ function topics(i){
  show('topics','<div class="worldIntro">'+landmark(i)+'<div><h1>'+name+'</h1><p>'+captions[i]+'</p></div></div>'+
  '<div class="stampTrail">'+btn(taskDots(i)+(earned?'Bild im Album':(3-learned(i))===1?'Noch ein neues Spiel fürs Bild':'Noch '+(3-learned(i))+' neue Spiele fürs Bild')+svg(bookPic),'album()','routeInfo')+'</div>'+
  '<section class="tiles">'+list.map(([label,k],j)=>{let a=p.stats[i+'-'+k];return btn('<b class="tileArt">'+topicArt(k,label)+'</b><span>'+label.slice(label.indexOf(' ')+1)+'</span>'+(a?.wins?'<em>'+star()+a.wins+'</em>':'')+(featured?.[1]===k&&!earned?'<small>Hier lang!</small>':''),"play('"+k+"')",'tile')}).join('')+'</section>')
- main.style.setProperty('--accent',color);speak(name+'. '+captions[i])
+ main.style.setProperty('--accent',color);say('world'+i)
 }
 function topicArt(k,label){
  const text=(s,c,sz=44)=>'<text x="50" y="68" font-weight="700" font-size="'+sz+'" text-anchor="middle" fill="'+c+'">'+s+'</text>'

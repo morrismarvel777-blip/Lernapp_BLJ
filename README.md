@@ -8,6 +8,15 @@ Ein deutschsprachiges Lernspiel für Kinder von 3 bis 8 Jahren. In zehn Welten w
 2. Öffne **spiel.html** in einem Browser. Die Datei enthält das komplette Spiel und funktioniert offline.
 3. Wähle ein Profil und tippe auf **Abenteuer starten**.
 
+## Vorlesen
+
+Öffne **Ton und Stimme** über den Lautsprecher. Die Auswahl von **Kerstin** oder **Thorsten** aktiviert das Vorlesen. Eine Hörprobe und drei Geschwindigkeiten helfen bei der Wahl. Das Spiel speichert Stimme, Tempo und Vorlesen pro Profil. Diese Einstellungen sind auch im Erwachsenenbereich verfügbar.
+
+Die deutschen Ansagen wurden vorab mit Piper synthetisiert. Alle Sprachclips sind eingebettet, es gibt keine Anfragen an einen Sprachdienst. Namen bleiben auf dem Bildschirm. Die Sprachmodelle sind nicht Teil des Projekts.
+
+- [Kerstin, Modellbeschreibung](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/kerstin/medium/MODEL_CARD)
+- [Thorsten, Modellbeschreibung](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD)
+
 ## Lokal entwickeln
 
 Die App läuft mit Node.js ab Version 18 ohne zusätzliche Pakete. Starte im Projektordner den lokalen Server.
@@ -20,6 +29,7 @@ node server.cjs
 
 ## Aufbau
 
+- `voice.js` ordnet den Aufgaben deutsche Ansagen zu. `kerstin.js` und `thorsten.js` enthalten die MP3-Clips.
 - `games.js` enthält die Themen und erzeugt Aufgaben.
 - `app.js`, `views.js` und `playground.js` steuern Profile, Navigation und Spielabläufe.
 - `art.js`, `fox.svg` und `style.css` enthalten Illustrationen und Gestaltung.
