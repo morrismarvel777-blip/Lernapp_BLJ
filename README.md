@@ -14,13 +14,27 @@ Die [Kurzanleitung](Anleitung.txt) beschreibt die Übernahme älterer Spielstän
 ## Neu in dieser Version
 
 - **Fips** ist die neue Fuchsstimme. Schon bei der ersten Einrichtung lässt sich die Stimme mit **Fips anhören** ausprobieren. Auf dem Startbildschirm begrüsst dich dein Begleiter, wenn du ihn antippst.
-
 - Im Buchstabenwald raschelt beim Nachfahren ein Bleistift. Die Lautstärke folgt der Bewegung. Unter **Ton und Stimme → Klänge** lässt sich das Geräusch ausschalten.
 - Beim Nachsprechen hören die Kinder ein Wort, sprechen es nach und wählen ein Bild. Es gibt keine Mikrofonaufnahme oder Bewertung der Aussprache.
 - Im Alltagsdorf lässt sich das Binden einer Schleife Schritt für Schritt üben. Im Zahlenland können Kinder Formen in passende Umrisse ziehen oder antippen.
 - Offene Aufgaben werden mit **!** markiert. Drei Fehler bedeuten **↻** in Rot. Ein Erfolg nach einem oder zwei Fehlern ergibt **✓** in Orange. Eine fehlerfreie Wiederholung entfernt den Eintrag. Unter **Weiterüben** auf der Karte stehen offene und markierte Aufgaben.
-- Im Baumhaus können Kinder ihre Figur anziehen und ihren Begleiter wählen. Die Sterne schalten weitere Belohnungen frei.
 - Geburtstag und Erfolge beeinflussen die Lernstufe. Ein laufendes Spiel behält seine ursprüngliche Aufgabe. Drei fehlerfreie Runden erhöhen die Stufe, zwei schwierige Runden senken sie.
+
+### Mein Baumhaus
+
+Im Baumhaus können Kinder die Figur umziehen, ihr Tier wählen und zwölf Belohnungen sammeln. Ein Tipp auf ein Schloss zeigt eine Vorschau im eigenen Zimmer. Bereits freigeschaltete Stücke bleiben bei der Umstellung erhalten. Es werden keine Sterne abgezogen.
+
+| Sterne | Belohnung | Sterne | Belohnung |
+| ---: | --- | ---: | --- |
+| 3 | Sonnenblume | 22 | Globus |
+| 6 | Zimmerpflanze | 26 | Laterne |
+| 9 | Schleife | 31 | Roller |
+| 12 | Teddy | 36 | Krone |
+| 15 | Ballon | 42 | Federhut |
+| 18 | Zylinder | 50 | Schatztruhe |
+
+Ein Tipp auf die Deko räumt sie wieder weg. Hüte hängen an der Leiste und lassen sich direkt dort aufsetzen. Zum Abnehmen auf das Tier tippen. Das eigene Bild lässt sich im Rahmen vergrössern. Das Tier-Memory bleibt ab fünf Sternen verfügbar.
+
 
 ## Audio und Bilder
 

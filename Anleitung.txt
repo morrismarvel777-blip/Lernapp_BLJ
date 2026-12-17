@@ -9,6 +9,11 @@ Die ältere Fassung verwendete anfangs die PIN 4826. Wenn du sie geändert hast,
 Spielen
 Tippe auf Abenteuer starten und dein Bild. Zum Ausprobieren eignen sich Enten zählen, Nachfahren und Schuhe binden. Der allgemeine Zurück-Pfeil lässt eine offene Runde bestehen. Auf der Karte führt Weiterüben zur Übersicht. Ein Ausrufezeichen steht für eine offene Runde. Ein roter Pfeil bedeutet drei Fehlversuche, ein orangefarbenes Häkchen einen Erfolg mit Hilfe. Bei fehlerfreier Wiederholung verschwindet die Markierung.
 
+Mein Baumhaus
+Wähle dein Tier und tippe unter «Schmuck und Hüte» auf eine Belohnung. Ein Schloss öffnet eine Vorschau und zeigt die fehlenden Sterne. Ab 3 Sternen gibt es die Sonnenblume, mit 50 Sternen ist die Sammlung vollständig. Du behältst deine Sterne und alle bisher freigeschalteten Dinge.
+
+Tippe auf ein Stück im Zimmer, um es wegzuräumen. Tippe an der Leiste auf einen Hut und auf das Tier, um ihn wieder abzunehmen. Dein Bild aus dem Malstudio hängt rechts neben dem Fenster. Du kannst es zum Vergrössern antippen.
+
 Ton und Stimme
 Probiere bei der Einrichtung «Fips anhören» aus oder tippe auf dem Startbildschirm auf das Tier. Im Spiel gibt dir das Tier mit dem Fragezeichen einen Tipp. Am Lautsprecher rechts neben der Aufgabe hörst du die Frage noch einmal.
 

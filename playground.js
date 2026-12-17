@@ -208,7 +208,7 @@ function retry(b){
 function win(){
  if(g.done)return
  window.scrollTo(0,0)
- const had=stamp(world)
+ const had=stamp(world),prize=learning.nextPrize(p)
  learning.complete(p,roundKey(),g,true)
  save();header();[523,659,784,1046].forEach((f,i)=>tone(f,.33,i*.11))
  const fresh=!had&&stamp(world),next=worlds[world].slice(3).find(([,k])=>!p.stats[world+'-'+k]?.wins)
@@ -216,7 +216,8 @@ function win(){
  say(g.miss?'retrywin':praiseClip(fresh))
  $('#hint').textContent=''
  $('#board').inert=true
- let message='<div class="won"><div class="prize">'+(fresh?landmark(world):star())+'</div><h2>'+title+'</h2><p>'+(fresh?stamps[world]+' · ':'')+'+1 Stern'+(g.miss?' · ✓ Weiterüben':'')+(p.stars<=8?' · Neu im Baumhaus '+rewards[p.stars-1]:'')+'</p>'+
+ let message='<div class="won"><div class="prize">'+(fresh?landmark(world):star())+'</div><h2>'+title+'</h2><p>'+(fresh?stamps[world]+' · ':'')+'+1 Stern'+(g.miss?' · ✓ Weiterüben':'')+'</p>'+
+ (prize&&learning.unlocked(p,prize)?prizeNotice(prize):'')+
  (g.bonusMode?'':taskDots(world))+
  '<div>'+btn('Noch mal','nextRound()')+(g.bonusMode?btn('Baumhaus','room()','primary'):fresh?btn('Zum Album','album()','primary'):next?btn('Weiter '+arrow,"play('"+next[1]+"')",'primary','Weiter zu '+next[0].slice(next[0].indexOf(' ')+1)):btn('Zur Karte','mapView()','primary'))+'</div></div>'
  main.querySelector('article').insertAdjacentHTML('beforeend',message)

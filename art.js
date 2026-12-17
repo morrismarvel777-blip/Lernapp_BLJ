@@ -50,7 +50,7 @@ function definitions(){
  definition('whitecloud',shape('M-152 0Q-155-20-110-20Q-113-59-67-50C-54-113 46-120 54-52Q105-67 108-24Q150-27 152-5Q69 8-152 0','#fffef1'))+
  definition('fly',shape('M0 0C-42-3-33-34-12-18C-7-42 10-32 6-5Z','#ffb21e','#94412c',2.4)+line('M-7-4L6 3M3 3L13-8','#72322b',3)+dot(-19,-10,3,'#fff4a1')+dot(-2,-20,3,'#fff4a1'))+
  definition('mushroom',box(-8,-29,16,32,'#fff0c6',7)+shape('M-27-19C-24-57 22-56 27-19Q6-10-27-19','#ed543d')+dot(-1,-36,6,'#fffce8')+dot(-16,-26,4,'#fffce8')+dot(12,-26,4,'#fffce8'))+
- definition('star',starPic)+definition('book',bookPic)+definition('hut',hutPic)+definition('duck',duckPic)+'</defs></svg>'
+ definition('star',starPic)+definition('book',bookPic)+definition('hut',hutPic)+definition('duck',duckPic)+'</defs>'+prizeDefs()+'</svg>'
 }
 function fence(){
  return group(5,517,1,box(-10,21,386,18,'#bc7139',6)+box(-10,17,386,7,'#ffe7a4',4)+box(-10,55,385,16,'#ab6335',5)+box(-10,52,385,5,'#ffdb85',4)+repeat(4,i=>group(67+i*92,0,1,box(-13,0,26,91,'#a35c33',4)+box(-14,-2,21,90,'#e89947',4)+box(-14,-2,21,6,'#ffda82',3)+dot(-4,26,3,'#8d542c')+dot(-4,58,3,'#8d542c'),-9)),11)
@@ -63,6 +63,9 @@ function logo(){
 }
 function companion(kind=0,hat='',mood=false){
  if(!hat&&!mood)return artFile('friend-'+kind,'friend')
+ return svg(companionArt(kind,hat,mood),'8 -25 384 380','friend')
+}
+function companionArt(kind=0,hat='',mood=false){
  const [fur,dark,shade]=[['url(#orange)','#993a1e','#c94518'],['#9aa4ba','#4b4057','#616880'],['#cf854a','#6c3522','#994225'],['#fff8e3','#302934','#3d3735'],['#8ec946','#236452','#4b983c']][kind]
  const sides=fn=>fn(0)+'<g transform="translate(400) scale(-1 1)">'+fn(1)+'</g>'
  const edge='#693824'
@@ -74,7 +77,7 @@ function companion(kind=0,hat='',mood=false){
  (mood?line('M125 131Q140 107 155 131',cocoa,9):'<g class="blink">'+oval(141,127,14,19,'#382324')+dot(137,120,5.4,'white')+dot(147,134,2.7,'#ffd996')+'</g>')+oval(114,156,16,8,'#ffac87')+dot(133,166,2.3,'#ce7655')+dot(145,171,2.5,'#ce7655'))+
  shape('M182 151C181 138 220 138 218 151Q200 177 182 151','#382324')+oval(195,147,6,2.7,'#ab7871')+
  shape('M175 173Q201 186 225 170Q220 201 202 201Q183 200 175 173','#482328')+shape('M189 191Q199 182 215 191Q204 205 189 191','#ff8078')+
- (hat==='👑'?group(136,-13,1.32,shape('M0 12L27 31L45 0L63 31L91 10L82 53L12 53Z','#ffcc32',edge,4)+dot(45,34,9,'#e64f39')):hat==='🎩'?group(134,-6,1.3,box(15,0,70,47,'#31384b',6)+box(14,27,72,12,'#f24f33')+box(0,40,100,10,'#31384b',5)):hat==='🎀'?group(120,51,1,shape('M0 0Q-53-60-49 6Q-47 50 0 4Q54 49 50 0Q54-45 0 0','#ff4c78',edge,4)+dot(0,0,14,'#ff94a4'),-17):'')
+ wearHat(kind,hat)
  let pack=box(116,193,170,110,'#257566',25)+box(240,198,55,104,'#42a081',19)+box(254,245,42,40,'#1e6858',8)+box(253,240,44,17,'#7bc45c',6)+dot(275,254,5,'#fcbe4a')
  let body=shape('M152 195Q87 339 201 319Q315 332 248 195Z',fur,edge,5)+oval(198,272,42,39,'#fff2d6')+
  sides(()=>shape('M146 282Q148 299 139 309C106 317 128 341 171 330Q185 315 178 288Z',dark,edge,4)+line('M133 318L131 325M145 319L144 327','#f4a365',3))+
@@ -82,7 +85,7 @@ function companion(kind=0,hat='',mood=false){
  shape('M140 219Q116 174 91 173L65 206Q90 254 148 252',fur,edge,4)+
  '<g class="wave">'+shape('M92 222C32 210 34 176 48 178Q45 150 65 160Q78 134 89 164Q115 146 105 185Q125 172 122 198L111 222Z',dark,edge,4)+oval(81,196,16,12,'#ffaf83')+dot(59,177,5,'#ffaf83')+dot(78,167,5,'#ffaf83')+dot(96,173,5,'#ffaf83')+'</g>'+
  shape('M246 232Q273 243 256 278L228 266L233 240',fur,edge,4)+oval(236,265,19,22,dark)+group(208,223,.55,dot(50,50,37,'#f6c544')+dot(50,50,29,milk)+shape('M49 22L63 51L49 77L37 50Z','#269a98')+shape('M49 22L63 51L37 50Z','#ee4e27'),-4)
- return svg(oval(201,329,139,14,'#4064204d')+tail+pack+body+'<g class="nod" transform="rotate(-5 200 170)">'+face+'</g>','8 -25 384 380','friend')
+ return oval(201,329,139,14,'#4064204d')+tail+pack+body+'<g class="nod" transform="rotate(-5 200 170)">'+face+'</g>'
 }
 function badge(i){
  const details=[

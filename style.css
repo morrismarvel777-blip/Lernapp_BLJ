@@ -108,15 +108,6 @@ details{text-align:left;margin:18px 12px 0;cursor:pointer}
 summary{font-size:21px}
 hr{border:1px solid #e4d4ac;margin:18px}
 .selected,.match{background-color:#b2e7ac;outline:4px solid #208662}
-.dim{opacity:.67}
-.room h1{margin-bottom:24px}
-.hut{display:flex;align-items:end;justify-content:center;position:relative;margin:6px auto 18px;max-width:540px;height:clamp(180px,30vh,345px);background:linear-gradient(transparent 80%,#a55e30 80%,#e8aa65 82%,#ac663b),repeating-linear-gradient(#ffc781 0 28px,#eb995a 28px 32px);border:10px solid #a45933;border-radius:96px 96px 18px 18px;box-shadow:0 -10px #64ae4a}
-.hut .window{position:absolute;top:15%;left:11%;width:23%;aspect-ratio:1;border-radius:50%;background:linear-gradient(90deg,transparent 46%,#99532b 46% 54%,transparent 54%),linear-gradient(#86d4fb 46%,#99532b 46% 54%,#b7e3f0 54% 75%,#8dc745 75%);border:6px solid #9a542f}
-.hut .friend{height:94%;width:auto;position:relative}
-.dec{position:absolute;left:3%;bottom:5%;font-size:clamp(34px,7vh,70px)}
-.d2{left:74%}.d4{left:18%;font-size:40px}.d6{left:84%}.d7{left:72%;top:6%;bottom:auto}
-.petChoice{width:min(14vw,94px);padding:4px}
-
 .game article{min-height:360px;padding:18px 26px 28px}
 .guide{gap:12px;margin-bottom:15px}
 .guide small{color:#586c67;font-weight:560;font-size:17px}
@@ -233,13 +224,11 @@ canvas{display:block;width:min(100%,420px);margin:auto;background:white;border:2
  .option{min-width:57px;font-size:26px;padding:7px 11px;min-height:62px}
  .options.memory,.options.odd{gap:3px}
  .memory .option{min-height:74px}
- .petChoice{margin:4px;padding:2px}
  .tray{font-size:21px;gap:4px}
  .shopping{gap:6px}
  .shopping span{width:52px;height:52px;font-size:33px}
  .row{font-size:17px}
  .row>svg{width:28px}
- .room button{padding:7px 8px}
 }
 @media(max-aspect-ratio:3/4){
  .valley{width:157%;left:-28%}
@@ -306,10 +295,8 @@ canvas{display:block;width:min(100%,420px);margin:auto;background:white;border:2
  .speech{bottom:68%}
 }
 .speech{width:max-content}
-.framed{position:absolute;right:10%;top:13%;margin:0;width:22%;padding:0;border-radius:6px;rotate:4deg;background:#fff;border:5px solid #9a542f;box-shadow:0 3px #763c1f;min-height:0}
-.framed img,.painting{display:block;max-width:100%;background:white}
+.painting{display:block;max-width:100%;background:white}
 .painting{margin:12px auto;border-radius:15px}
-@media(max-width:700px){.room .framed{padding:0}}
 .speakers,.switches{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:15px 6px 24px}
 .switches button,.speaker{margin:0;min-width:0;padding:10px 4px;font-size:clamp(15px,4.6vw,20px)}
 .speaker{flex-direction:column;gap:3px;border-radius:24px;background:#fffef7}
@@ -441,3 +428,134 @@ small.draft{background:#156687;color:#fff}
 .mascot .speech{font-size:clamp(15px,min(2.55vh,3.9vw),29px);pointer-events:none}
 .home:has(> #caption) .mascot .speech{visibility:hidden}
 @media(max-width:490px){.mascot .speech{left:57%;max-width:38vw}}
+
+/* Baumhaus */
+.room main{max-width:min(1280px,max(990px,165vh));padding:0 20px 32px}
+.room h1{font-size:clamp(31px,5.5vh,54px);margin:0 0 16px}
+.room .valley{filter:blur(4px) saturate(.8);opacity:.7}
+.lodge{display:grid;grid-template-columns:minmax(0,1.76fr) minmax(318px,1fr);grid-template-areas:"scene cabinet" "actions cabinet";gap:20px 26px;align-items:start}
+.interior{grid-area:scene;min-width:0;position:relative}
+.hut{position:relative;border:5px solid #603222;border-radius:30px;box-shadow:0 6px 0 #9b512d,0 9px 0 #623622,0 16px 22px #2739294d;overflow:hidden;background:#ca8042}
+.roomScene{width:100%;height:auto;aspect-ratio:1100/650;overflow:hidden}
+.furniture .object{filter:drop-shadow(2px 4px 1px #6c291d50)}
+.touchSpot{position:absolute;border:0;padding:0;min-height:0;background:none;box-shadow:none;margin:0;border-radius:18%}
+.touchSpot:focus-visible{outline:4px solid #fff698;outline-offset:-4px}
+.pals,.roomActions,.prizeGoal,.price,.inUse{display:flex;align-items:center;justify-content:center}
+.pals{margin:22px auto 0;gap:clamp(12px,1.45vw,22px)}
+.petChoice{width:min(16%,88px);aspect-ratio:1;min-height:0;border-radius:50%;padding:4px;background:linear-gradient(#fffef3,#f7e8cb);margin:0}
+.petChoice[aria-pressed=true]{background:linear-gradient(#fff9ab,#ffc444);border-color:#703418;outline:3px solid #fff7bd;outline-offset:1px;box-shadow:0 5px #ce7621,0 8px #6a361f}
+.petChoice[aria-pressed=true]:before{content:"";position:absolute;top:-11px;left:calc(50% - 10px);border-bottom:11px solid #fff5ac;border-left:10px solid transparent;border-right:10px solid transparent}
+.roomActions{grid-area:actions;gap:16px;padding-bottom:6px;flex-wrap:wrap}
+.roomActions button{min-height:60px;margin:0;padding:6px 16px;border-radius:35px;gap:8px}
+.roomActions .wardrobe .outfit{height:44px;width:31px}
+.roomActions .memoryLink svg:first-child{width:40px}
+.roomActions .memoryLink svg:not(:first-child){width:21px;height:21px}
+.cabinet{grid-area:cabinet;align-self:stretch;background:linear-gradient(#fffdf0,#ffedc5);border:3px solid #75412a;border-radius:30px;box-shadow:inset 0 0 0 5px #fffef5,0 5px #e0a662,0 8px #633820,0 14px 24px #47251440;display:flex;flex-direction:column;gap:14px;padding:18px}
+.cabinet h2{font-size:clamp(23px,2.25vw,32px);margin:0;color:#63341e}
+.treasures{display:grid;flex:1;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,1fr);gap:12px 10px}
+.treasure{flex-direction:column;justify-content:center;min-width:0;gap:2px;margin:0;padding:5px 1px 6px;border:2px solid #bc8050;border-radius:18px;color:#62391f;background:#fffdf2;box-shadow:0 3px #dfae72;font-size:clamp(13px,1.2vw,17px)}
+.treasure .shortName{display:none}
+.treasure .toyIcon{width:clamp(48px,min(5.4vw,7.6vh),75px);filter:drop-shadow(0 2px 0 #82411f26)}
+.treasure.locked{background:#fae6c4;border-color:#d6ad78;box-shadow:inset 0 3px #d09d6340}
+.locked .toyIcon{filter:saturate(.85) drop-shadow(0 2px 0 #753e2021)}
+.price{line-height:1;gap:4px;font-size:1.12em}
+.price svg:first-child{width:.9em;height:.9em}
+.price .star{width:1.15em;height:1.15em}
+.treasure[aria-pressed=true]{background:#ddf8ca;border-color:#21825d;box-shadow:0 3px #25865d}
+.inUse{position:absolute;right:3px;top:3px;color:white;background:#167655;border-radius:50%;width:22px;height:22px}
+.inUse svg{width:17px;height:17px}
+.prizeGoal{gap:10px;font-size:clamp(16px,1.45vw,20px);color:#603620;line-height:1.2}
+.prizeGoal>div{flex:1;text-align:left}
+.prizeGoal>.toyIcon{width:44px}
+.starMeter{display:block;width:100%;appearance:none;border:none;background:#e8c18b;border-radius:30px;height:13px;margin:4px 0;overflow:hidden;box-shadow:inset 0 2px #b98244}
+.starMeter::-webkit-progress-bar{background:transparent}
+.starMeter::-webkit-progress-value{background:linear-gradient(#ffde46,#ffa622);border-radius:30px}
+.starMeter::-moz-progress-bar{background:#ffbb2c;border-radius:30px}
+.cabinetStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hut.preview{margin:16px auto 24px}
+dialog:has(.preview) h3{gap:10px}
+dialog:has(.preview) progress{width:72%;margin:12px auto 16px}
+.prizeNotice{padding:4px 12px;margin:3px 0 10px;background:#ffedac;font-size:clamp(15px,2.1vh,20px)}
+.prizeNotice .toyIcon{width:38px}
+@media(hover:hover){
+ .touchSpot:hover{background:#fff6a021;box-shadow:inset 0 0 0 3px #fff3b7a1}
+ .treasure:hover,.petChoice:hover{transform:translateY(-3px)}
+}
+@media(min-width:940px){
+ .room header{position:absolute;left:0;right:0;top:0}
+ .room h1{height:clamp(86px,12vh,120px);line-height:clamp(86px,12vh,120px);margin:0}
+}
+@media(max-width:1060px),(max-height:720px){
+ .lodge{gap:16px}
+ .treasures{gap:9px 7px}
+ .cabinet{padding:14px;gap:10px}
+ .pals{margin-top:18px}
+ .petChoice{width:min(16%,70px)}
+ .roomActions button{font-size:17px;padding:4px 12px;min-height:52px}
+}
+@media(max-width:899px){
+ .room main{padding:0 14px 36px;max-width:740px}
+ .lodge{grid-template-columns:minmax(0,1fr);grid-template-areas:"scene" "cabinet" "actions";gap:22px}
+ .cabinet{padding:14px;gap:12px}
+ .treasures{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,1fr)}
+ .prizeGoal{margin:auto;width:min(95%,390px)}
+ .prizeGoal>.toyIcon{width:34px}
+ .treasure{font-size:13px}
+ .treasure .toyIcon{width:min(9vw,56px)}
+ .pals{margin-top:17px}
+}
+@media(max-width:629px){
+ .room main{padding:0 9px 30px}
+ .room h1{margin-bottom:10px;font-size:30px}
+ .room .hut{border-radius:21px;border-width:3px;box-shadow:0 4px #a45933,0 6px #603222,0 8px 12px #35211d4a}
+ .cabinet{padding:12px 10px 10px;gap:9px;border-radius:23px}
+ .treasures{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,1fr)}
+ .treasure{border-radius:14px;font-size:clamp(11px,2.9vw,15px);padding:4px 0 5px}
+ .treasure .toyIcon{width:min(12.2vw,54px)}
+ .treasure .price{font-size:15px}
+ .petChoice{width:min(15%,64px);padding:2px}
+ .pals{gap:12px;margin-top:14px}
+ .inUse{width:18px;height:18px;top:2px;right:2px}
+ .inUse svg{width:15px;height:15px}
+ .roomActions{gap:10px}
+ .roomActions button{font-size:16px;gap:5px;padding:5px 9px}
+ .roomActions .memoryLink svg:first-child{width:30px}
+ .roomActions .memoryLink svg:last-child:not(.star){display:none}
+ .roomActions .wardrobe .outfit{height:38px;width:25px}
+}
+@media(max-width:380px){
+ .treasures{gap:8px 5px}
+ .cabinet{padding:12px 8px 8px}
+ .treasure.owned span{max-width:100%;font-size:11px}
+ .roomActions button{font-size:14px;gap:4px;padding:5px 7px}
+}
+@media(max-width:629px) and (min-height:580px){
+ .interior{position:sticky;top:4px;z-index:1}
+}
+@media(max-height:550px) and (min-width:630px) and (max-width:939px){
+ .room h1{font-size:26px;margin-top:-53px;height:49px;line-height:42px}
+ .room main{max-width:900px}
+ .lodge{grid-template-columns:minmax(0,1.5fr) minmax(265px,1fr);grid-template-areas:"scene cabinet" "actions cabinet";gap:14px}
+ .cabinet{padding:10px;gap:6px}
+ .cabinet h2{font-size:19px}
+ .treasures{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,1fr);gap:7px 6px}
+ .treasure{font-size:11px;padding:1px 0;gap:0}
+ .treasure .toyIcon{width:35px}
+ .petChoice{width:14%}
+ .roomActions button{min-height:44px;font-size:14px;padding:2px 6px;gap:4px}
+ .roomActions{gap:9px}
+}
+@media(prefers-reduced-motion:reduce){.roomScene .wave,.roomScene .nod,.roomScene .blink{animation:none}}
+
+
+@media(max-width:700px),(min-width:900px) and (max-width:1120px),(max-height:550px) and (max-width:940px){
+ .treasure .longName{display:none}
+ .treasure .shortName{display:inline}
+}
+@media(max-width:420px) and (max-height:680px){
+ .lodge{gap:17px}
+ .treasure .toyIcon{width:36px}
+ .treasure{padding-block:2px}
+ .pals{gap:9px}
+ .treasure .price{font-size:13px}
+}

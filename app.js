@@ -1,7 +1,7 @@
 document.querySelector('#land').innerHTML=definitions()+artFile("valley","valley")
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog')
 const animals=['🦊','🐱','🐶','🐼','🐲'],avatars=['👧','👦','👩🏽‍🦱','🧒🏿','👱‍♀️','🧑🏻','👧🏽','👦🏾']
-const profile=(name,age,avatar)=>({name,age,avatar,pet:0,stars:0,stats:{},disabled:[],sound:true,voice:true,narrator:'fips',tempo:'normal',limit:0,seconds:0,decor:[],hat:''})
+const profile=(name,age,avatar)=>({name,age,avatar,pet:0,stars:0,stats:{},disabled:[],sound:true,voice:true,narrator:'fips',tempo:'normal',limit:0,seconds:0,decor:[],hat:'',keptPrizes:[]})
 const key='lernland-v1'
 let loaded
 try{loaded=JSON.parse(localStorage.getItem(key))}catch{}
@@ -22,9 +22,7 @@ modal.addEventListener('close',()=>{if(!modal.open&&(previewing||$('dialog #capt
 const total=w=>worlds[w].slice(3).reduce((sum,[,k])=>sum+(p.stats[w+'-'+k]?.wins||0),0)
 const totalWorlds=()=>worlds.filter((_,i)=>total(i)).length
 function level(k){return p.stats[world+'-'+k]?.level??learning.ageLevel(p.age)}
-const rewards=['🌻','🎩','🪴','👑','🧸','🎀','🛴','🎈']
 function bonus(){if(p.stars>=5&&!p.disabled.includes(5)){world=5;play('memory',true)}else pop('Bonusspiel','Sammle noch '+(5-p.stars)+' ⭐ für das Tier-Memory.')}
-function equip(i){if(p.stars<=i)return pop('Noch gesperrt','Noch '+(i+1-p.stars)+' Sterne bis '+rewards[i]);let item=rewards[i];if([1,3,5].includes(i))p.hat=p.hat===item?'':item;else p.decor=p.decor.includes(item)?p.decor.filter(x=>x!==item):[...p.decor,item];save();room()}
 let editingUser
 function admin(i=db.index,user=editingUser){
  editingUser=user
@@ -104,5 +102,7 @@ function checkArt(){
 function nextRound(){play(id,g.bonusMode)}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline-Installation nicht verfügbar.'))
 function startApp(){home();if(!db.auth)setup()}
-if(introduceFips(db)&&loaded)save()
+let prizesUpdated=false
+for(const kid of db.kids)if(learning.keepPrizes(kid))prizesUpdated=true
+if((introduceFips(db)||prizesUpdated)&&loaded)save()
 startApp()

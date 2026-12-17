@@ -1,5 +1,36 @@
 // Gemeinsame, browserunabhängige Regeln für Alter, Lernstufe und Spielstand.
 const learning = (() => {
+ // Die Schlüssel aus den ersten Spielständen bleiben für Hüte und Deko gültig.
+ const prizes = [
+  {id:'bloom',key:'🌻',name:'Sonnenblume',stars:3},
+  {id:'plant',key:'🪴',name:'Zimmerpflanze',stars:6},
+  {id:'bow',key:'🎀',name:'Schleife',stars:9,hat:true},
+  {id:'teddy',key:'🧸',name:'Teddy',stars:12},
+  {id:'balloon',key:'🎈',name:'Ballon',stars:15},
+  {id:'topper',key:'🎩',name:'Zylinder',stars:18,hat:true},
+  {id:'globe',key:'globe',name:'Globus',stars:22},
+  {id:'lamp',key:'lamp',name:'Laterne',stars:26},
+  {id:'scooter',key:'🛴',name:'Roller',stars:31},
+  {id:'crown',key:'👑',name:'Krone',stars:36,hat:true},
+  {id:'ranger',key:'ranger',name:'Federhut',stars:42,hat:true},
+  {id:'chest',key:'chest',name:'Schatztruhe',stars:50}
+ ]
+ const original=['🌻','🎩','🪴','👑','🧸','🎀','🛴','🎈']
+ function keepPrizes(kid){
+  if(kid.keptPrizes!==undefined)return false
+  kid.keptPrizes=original.filter((key,i)=>kid.stars>i||kid.hat===key||kid.decor?.includes(key))
+  return true
+ }
+ const unlocked=(kid,item)=>kid.stars>=item.stars||!!kid.keptPrizes?.includes(item.key)
+ const placed=(kid,item)=>item.hat?kid.hat===item.key:!!kid.decor?.includes(item.key)
+ function equip(kid,item){
+  if(!item||!unlocked(kid,item))return false
+  const active=placed(kid,item)
+  if(item.hat)kid.hat=active?'':item.key
+  else kid.decor=active?kid.decor.filter(k=>k!==item.key):[...(kid.decor||[]),item.key]
+  return true
+ }
+ const nextPrize=kid=>prizes.find(item=>!unlocked(kid,item))
  const copy = data => JSON.parse(JSON.stringify(data))
  const ageLevel = age => Math.min(2, Math.max(0, Math.floor((age - 3) / 2)))
  function ageOf(birth, today = new Date()) {
@@ -61,6 +92,6 @@ const learning = (() => {
   }
   return true
  }
- return {ageOf, ageLevel, adjust, prepare, snapshot, start, mistake, complete}
+ return {prizes,keepPrizes,unlocked,placed,equip,nextPrize,ageOf, ageLevel, adjust, prepare, snapshot, start, mistake, complete}
 })()
 if (typeof module !== 'undefined') module.exports = learning

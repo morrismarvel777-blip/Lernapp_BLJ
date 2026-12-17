@@ -100,9 +100,4 @@ function topicArt(k,label){
 function progress(){
  pop('Meine Sterne','<h3>'+star()+p.stars+' · '+totalWorlds()+' von 10 Welten</h3>'+worlds.map(([name],i)=>'<div class="row">'+svg(badge(i))+' '+name+'<b>'+star()+total(i)+'</b></div>').join('')+btn('Mein Album','album()')+btn('Baumhaus','room()','primary'));say('progress')
 }
-function room(){
- const buttons=rewards.map((item,i)=>btn(item+' '+(p.stars<i+1?(i+1)+star():p.decor.includes(item)||p.hat===item?tick():''),'equip('+i+')',p.stars<i+1?'dim':'')).join('')
- show('room','<h1>Mein Baumhaus</h1><article><div class="hut"><div class="window"></div>'+(p.art?btn('<img alt="Mein Bild" src="'+p.art+'">','showPainting()','framed'):'')+companion(p.pet,p.hat)+p.decor.map(item=>'<span class="dec d'+rewards.indexOf(item)+'">'+item+'</span>').join('')+'</div>'+animals.map((a,i)=>btn(companion(i),'p.pet='+i+';save();room()','petChoice '+(p.pet===i?'selected':''),hats[i])).join('')+'<div>'+btn(dressed(p)+'Umziehen','wardrobe()','wardrobe')+'</div><h3>Schmuck und Hüte</h3>'+buttons+'<hr>'+(p.disabled.includes(5)?'':btn(p.stars>=5?'Tier-Memory spielen':'Bonusspiel ab 5 '+star(),'bonus()'))+'</article>');say('room')
-}
-
 function showPainting(){pop('Mein Bild','<img class="painting" alt="Mein letztes Bild" src="'+p.art+'">')}

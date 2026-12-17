@@ -203,3 +203,72 @@ test('Alte Profile ohne Einstellung hören die Stimme, eine gewählte Stummschal
  assert.equal(core.prepare({}).voice,true)
  assert.equal(core.prepare({voice:false}).voice,false)
 })
+
+test('Alle zwölf Baumhausbelohnungen haben aufsteigende Schwellen und kosten keine gesammelten Sterne',()=>{
+ const kid={stars:0,decor:[],hat:'',keptPrizes:[]}
+ assert.deepEqual(core.prizes.map(item=>item.stars),[3,6,9,12,15,18,22,26,31,36,42,50])
+ for(const item of core.prizes){
+  kid.stars=item.stars-1
+  assert.equal(core.nextPrize(kid),item)
+  assert.equal(core.equip(kid,item),false)
+  assert.equal(core.placed(kid,item),false)
+  kid.stars++
+  assert.ok(core.equip(kid,item))
+  assert.ok(core.placed(kid,item))
+  assert.ok(core.equip(kid,item))
+  assert.equal(core.placed(kid,item),false)
+  assert.equal(kid.stars,item.stars)
+ }
+ assert.equal(core.nextPrize(kid),undefined)
+})
+test('Alte Sterne behalten ihre ursprünglichen Belohnungen, auch nach Ablegen und Neuladen',()=>{
+ const original=['🌻','🎩','🪴','👑','🧸','🎀','🛴','🎈']
+ for(let stars=0;stars<=8;stars++){
+  const kid={stars,hat:stars>=4?'👑':'',decor:stars?['🌻']:[]}
+  assert.ok(core.keepPrizes(kid))
+  for(const item of core.prizes)assert.equal(core.unlocked(kid,item),original.slice(0,stars).includes(item.key))
+  if(stars>=4)assert.ok(core.equip(kid,core.prizes.find(v=>v.id==='crown')))
+  const restored=JSON.parse(JSON.stringify(kid))
+  restored.stars++
+  assert.equal(core.keepPrizes(restored),false)
+  assert.deepEqual(restored.keptPrizes,original.slice(0,stars))
+ }
+ const fresh={stars:8,keptPrizes:[]}
+ assert.equal(core.keepPrizes(fresh),false)
+ assert.deepEqual(core.prizes.filter(item=>core.unlocked(fresh,item)).map(x=>x.id),['bloom','plant'])
+})
+test('Hüte wechseln zwischen Haken und Kopf, die Deko und andere Profile bleiben unverändert',()=>{
+ const ctx={learning:core}
+ vm.createContext(ctx)
+ for(const file of ['art','prizes','cabin','treehouse'])vm.runInContext(fs.readFileSync(file+'.js','utf8'),ctx)
+ const kid={stars:50,pet:0,hat:'',decor:[]},other={...kid,decor:[]}
+ const symbols=ctx.prizeDefs()
+ for(const item of core.prizes){
+  assert.ok(symbols.includes('id="toy-'+item.id+'"'))
+  if(!item.hat)core.equip(kid,item)
+ }
+ for(let pet=0;pet<5;pet++){
+  kid.pet=pet
+  for(const hat of core.prizes.filter(x=>x.hat)){
+   core.equip(kid,hat)
+   assert.equal(kid.hat,hat.key)
+   assert.equal(ctx.visiblePrizes(kid).length,11)
+   const scene=ctx.treeScene(kid)
+   assert.ok(!scene.includes('undefined')&&!scene.includes('NaN'))
+   for(const item of core.prizes)assert.equal(scene.split('href="#toy-'+item.id+'"').length,2,item.name)
+  }
+ }
+ assert.equal(kid.decor.length,8)
+ assert.deepEqual(other,{stars:50,pet:0,hat:'',decor:[]})
+})
+test('Eine Belohnung wird beim passenden Sieg einmalig freigeschaltet',()=>{
+ const kid={...profile(),stars:2,keptPrizes:[]}
+ const prize=core.nextPrize(kid),round=core.start(kid,'word',make)
+ core.complete(kid,'word',round,true)
+ assert.equal(prize.id,'bloom')
+ assert.ok(core.unlocked(kid,prize))
+ assert.equal(core.nextPrize(kid).id,'plant')
+ assert.equal(core.complete(kid,'word',round,true),false)
+ assert.equal(kid.stars,3)
+})
+
