@@ -1,43 +1,47 @@
 # Lernland
 
-Ein deutschsprachiges Lernspiel für Kinder von 3 bis 8 Jahren. In zehn Welten warten 51 Themen, vom Entenzählen über das Bauen von Wörtern bis zum Steuern eines Roboters.
+Deutschsprachiges Lernspiel für Kinder von 3 bis 8 Jahren. Zehn Welten enthalten 54 Themenplätze. Die App funktioniert ohne Werbung und Onlinekonto.
 
-## Sofort spielen
+## Auf dem eigenen Gerät spielen
 
-1. Lade das [Projekt als ZIP](https://github.com/morrismarvel777-blip/Lernapp_BLJ/archive/refs/heads/main.zip) herunter und entpacke es.
-2. Öffne **spiel.html** in einem Browser. Die Datei enthält das komplette Spiel und funktioniert offline.
-3. Wähle ein Profil und tippe auf **Abenteuer starten**.
+1. [Projekt als ZIP herunterladen](https://github.com/morrismarvel777-blip/Lernapp_BLJ/archive/refs/heads/main.zip) und entpacken.
+2. **spiel.html** im Browser öffnen. Diese Einzeldatei enthält Bilder, Schrift, Stimmen und Spiele.
+3. Beim ersten Start als erwachsene Person Benutzername und vierstellige PIN wählen. Danach einen Rufnamen und das Geburtsdatum des Kindes eingeben. Über das Schloss lassen sich weitere Profile anlegen.
+4. **Abenteuer starten** antippen und die eigene Figur wählen. Für eine erste Runde eignen sich Zahlenland → Enten zählen und Buchstabenwald → Nachfahren.
 
-## Vorlesen
+Die [Kurzanleitung](Anleitung.txt) beschreibt die Übernahme älterer Spielstände, die Installation und die Einstellungen.
 
-Öffne **Ton und Stimme** über den Lautsprecher. Die Auswahl von **Kerstin** oder **Thorsten** aktiviert das Vorlesen. Eine Hörprobe und drei Geschwindigkeiten helfen bei der Wahl. Das Spiel speichert Stimme, Tempo und Vorlesen pro Profil. Diese Einstellungen sind auch im Erwachsenenbereich verfügbar.
+## Neu in dieser Version
 
-Die deutschen Ansagen wurden vorab mit Piper synthetisiert. Alle Sprachclips sind eingebettet, es gibt keine Anfragen an einen Sprachdienst. Namen bleiben auf dem Bildschirm. Die Sprachmodelle sind nicht Teil des Projekts.
+- Im Buchstabenwald raschelt beim Nachfahren ein Bleistift. Die Lautstärke folgt der Bewegung. Unter **Ton und Stimme → Klänge** lässt sich das Geräusch ausschalten.
+- Beim Nachsprechen hören die Kinder ein Wort, sprechen es nach und wählen ein Bild. Es gibt keine Mikrofonaufnahme oder Bewertung der Aussprache.
+- Im Alltagsdorf lässt sich das Binden einer Schleife Schritt für Schritt üben. Im Zahlenland können Kinder Formen in passende Umrisse ziehen oder antippen.
+- Offene Aufgaben werden mit **!** markiert. Drei Fehler bedeuten **↻** in Rot. Ein Erfolg nach einem oder zwei Fehlern ergibt **✓** in Orange. Eine fehlerfreie Wiederholung entfernt den Eintrag. Unter **Weiterüben** auf der Karte stehen offene und markierte Aufgaben.
+- Im Baumhaus können Kinder ihre Figur anziehen und ihren Begleiter wählen. Die Sterne schalten weitere Belohnungen frei.
+- Geburtstag und Erfolge beeinflussen die Lernstufe. Ein laufendes Spiel behält seine ursprüngliche Aufgabe. Drei fehlerfreie Runden erhöhen die Stufe, zwei schwierige Runden senken sie.
 
-- [Kerstin, Modellbeschreibung](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/kerstin/medium/MODEL_CARD)
-- [Thorsten, Modellbeschreibung](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD)
+## Audio und Bilder
 
-## Lokal entwickeln
+Kerstin und Thorsten lesen die Aufgaben mit wählbarem Tempo vor. Die Sprechblase erscheint während der Wiedergabe. Die Sprachclips wurden vorab mit Piper erstellt. Die [Modellbeschreibung für Kerstin](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/kerstin/medium/MODEL_CARD) und die [Modellbeschreibung für Thorsten](https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD) dokumentieren die Herkunft. Die App versendet keine Profildaten an Sprachdienste.
 
-Die App läuft mit Node.js ab Version 18 ohne zusätzliche Pakete. Starte im Projektordner den lokalen Server.
+Die SVG-Dateien für Landschaft, Karten, Begleiter und Spielmotive wurden vorab mit Codex erstellt. Die App lädt alle Ressourcen lokal. Für die Schrift Fredoka gilt die [SIL Open Font License](Fredoka-Lizenz.txt).
+
+Die optionale dritte Stimme **Tibble Tink – Quirky & Zippy** ist vorbereitet. Sie erscheint erst nach dem Import aller freigegebenen Clips. Mit lokal gesetztem `ELEVENLABS_API_KEY` und Zugriff auf die gewünschte Stimme erzeugt `node tibble.cjs preview ../Tibble-Tink.mp3` genau eine Hörprobe über die [ElevenLabs-API](https://elevenlabs.io/docs/api-reference/text-to-speech/convert/). Das kann Guthaben verbrauchen. `node tibble.cjs list` gibt die Textliste lokal aus. `node tibble.cjs pack <Ordner>` prüft und übernimmt vorbereitete MP3-Dateien mit den Schlüsseln als Dateinamen. Vor Veröffentlichung die Nutzungsrechte prüfen. Der Schlüssel gehört ausschliesslich in die lokale Umgebung.
+
+## Entwicklung und Betrieb
+
+Node.js ab 20 genügt für den lokalen Server und die Tests. Es gibt keine Laufzeitabhängigkeiten.
 
 ```sh
-node server.cjs
+npm run build
+npm test
+npm start
 ```
 
-Öffne [Lernland auf diesem Computer](http://127.0.0.1:4173/). Unter Windows kannst du dafür auch `Start.cmd` verwenden. Diese Variante lädt die einzelnen Quelldateien über `index.html` und unterstützt die Installation als Progressive Web App in geeigneten Browsern.
+Der Build erzeugt die Einzeldatei und eine versionierte Offline-Liste für den Service Worker. Vor jedem Commit die Tests ausführen. Beim Entwickeln über [localhost](http://127.0.0.1:4173/) öffnen. Im Hostingbetrieb setzt die Plattform `PORT`. Dann lauscht der Server auf `0.0.0.0`. Der Pfad `/health` liefert HTTP 200 und `OK`. Für das Tablet die endgültige HTTPS-Adresse verwenden und die App zum Startbildschirm hinzufügen. Installierbarkeit und Offline-Neustart auf der Zielhardware prüfen.
 
-## Aufbau
+Kontrolle nach einer Veröffentlichung durch die Plattformentwicklung — Prozessstart im Log, Erreichbarkeit von `/health`, HTTP-Fehler und Speicherauslastung prüfen. Fehlermeldungen ohne Kinder- oder Zugangsdaten dokumentieren.
 
-- `voice.js` ordnet den Aufgaben deutsche Ansagen zu. `kerstin.js` und `thorsten.js` enthalten die MP3-Clips.
-- `games.js` enthält die Themen und erzeugt Aufgaben.
-- `app.js`, `views.js` und `playground.js` steuern Profile, Navigation und Spielabläufe.
-- `art.js`, `fox.svg` und `style.css` enthalten Illustrationen und Gestaltung.
-- `sw.js` und `app.webmanifest` ermöglichen die Offline-Nutzung der Web-App. Bei Änderungen an den Dateien die Cache-Version in `sw.js` erhöhen.
-- `spiel.html` ist eine eigenständige Kopie der aktuellen Version. Änderungen an den Quelldateien werden dort nicht automatisch übernommen.
+## Projektunterlagen
 
-## Profile und Datenschutz
-
-Profile, Bilder und Spielstände bleiben im jeweiligen Browser gespeichert. Die Einzeldatei und die Web-App verwenden getrennte Spielstände. Die PIN ist eine einfache Kindersperre und wird lokal unverschlüsselt gespeichert. Bitte beim ersten Start ändern und keine vertrauliche PIN verwenden.
-
-Weitere Informationen stehen in der [Kurzanleitung](Anleitung.txt). Für die mitgelieferte Schrift Fredoka gilt die [SIL Open Font License](Fredoka-Lizenz.txt).
+[Projektstand und Businessplan](Projektstand.md) · [Tabletprotokoll](Tabletprotokoll.md) · [Plakat, Kurzfilm und Posts](Werbematerial.md)
