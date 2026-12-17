@@ -14,7 +14,12 @@ call npm.cmd test
 if errorlevel 1 goto error
 echo Fertig. Unter Ton und Stimme kannst du nun Tibble Tink auswaehlen.
 echo Auf weiteren Geraeten im Erwachsenenbereich Tibble-Tink.lernland laden.
-start "" "%~dp0spiel.html"
+set "GAME=%~dp0spiel.html"
+if exist "%~dp0..\Lernland.html" (
+  fc.exe /b "%~dp0spiel.html" "%~dp0..\Lernland.html" >nul
+  if not errorlevel 1 set "GAME=%~dp0..\Lernland.html"
+)
+start "" "%GAME%"
 exit /b 0
 :node
 echo Bitte Node.js ab Version 20 installieren.

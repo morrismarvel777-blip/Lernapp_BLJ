@@ -128,6 +128,25 @@ test('Tibble Tink wird erst mit einem vollständigen Paket sichtbar',()=>{
  }
 })
 
+test('Der Starter aktualisiert ausschliesslich eine unveränderte Lernland-Kopie',t=>{
+ const {desktopSync}=require('./tibble.cjs'),os=require('node:os'),path=require('node:path')
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lernland-copy-'))
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+ const project=path.join(dir,'Lernland'),game=path.join(project,'spiel.html'),desktop=path.join(dir,'Lernland.html')
+ fs.mkdirSync(project)
+ fs.writeFileSync(game,'alt')
+ assert.equal(desktopSync(project)(),false)
+ fs.writeFileSync(desktop,'alt')
+ const update=desktopSync(project)
+ fs.writeFileSync(game,'neu')
+ assert.equal(update(),true)
+ assert.equal(fs.readFileSync(desktop,'utf8'),'neu')
+ const concurrent=desktopSync(project)
+ fs.writeFileSync(desktop,'eigene Version')
+ assert.equal(concurrent(),false)
+ assert.equal(desktopSync(project)(),false)
+ assert.equal(fs.readFileSync(desktop,'utf8'),'eigene Version')
+})
 test('Tibble Tink prüft Guthaben und stoppt vor einer möglichen Zusatzabrechnung',()=>{
  const {balance}=require('./tibble.cjs')
  const account={character_count:800,character_limit:1000}

@@ -93,12 +93,26 @@ function install(clips,target){
  fs.renameSync(js+'.temp',js)
  console.log('Tibble Tink eingebunden. Sprachpaket gespeichert.')
 }
+// Die separate Desktop-Datei nur ersetzen, wenn sie eine unveränderte Kopie ist.
+function desktopSync(dir){
+ const game=path.join(dir,'spiel.html'),desktop=path.resolve(dir,'..','Lernland.html')
+ const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+ const regular=file=>fs.existsSync(file)&&fs.lstatSync(file).isFile()
+ const prior=regular(desktop)&&regular(game)&&hash(desktop)
+ if(!prior||prior!==hash(game))return ()=>false
+ return ()=>{
+  if(!regular(desktop)||hash(desktop)!==prior)return false
+  fs.copyFileSync(game,desktop)
+  return true
+ }
+}
 if(require.main===module)(async()=>{
  const [, ,cmd,arg]=process.argv
  const target=path.join(__dirname,'Tibble-Tink.lernland')
  if(cmd==='preview')await preview(arg)
  else if(cmd==='pack')install(localPack(arg),target)
  else if(cmd==='generate'){
+  const sync=desktopSync(__dirname)
   const cache=path.join(__dirname,'.tibble-cache')
   fs.mkdirSync(cache,{recursive:true})
   const lock=path.join(cache,'active')
@@ -110,8 +124,9 @@ if(require.main===module)(async()=>{
   const clips=await generate({dir:cache})
   install(clips,target)
   require('./build.cjs')
+  if(sync())console.log('Auch Lernland.html ist aktualisiert.')
  }
  else if(cmd==='list')console.log(JSON.stringify(text,null,2))
  else console.log('node tibble.cjs preview <Ziel.mp3> | generate | list | pack <MP3-Ordner>')
 })().catch(err=>{console.error(err.message);process.exitCode=1})
-module.exports={matches,valid,text,generate,balance,resolveVoice}
+module.exports={matches,valid,text,generate,balance,resolveVoice,desktopSync}
