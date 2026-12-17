@@ -6,7 +6,7 @@ Der Prototyp für Kinder von 3 bis 8 Jahren bietet zehn Welten mit 54 Themenplä
 
 Die App speichert mit localStorage im Browser. Wer das Gerät, die Adresse oder das Browserprofil wechselt, beginnt mit einem eigenen Datenbestand. Die lokale Kindersperre begrenzt den Zugang zur Bedienoberfläche. Die App bietet keine zentrale Wiederherstellung, keine Datenbank und keine Geräte-Synchronisation.
 
-Mit Codex wurden Figuren, Spielkarten, Kartenansichten und Landschaften vorab als SVG-Dateien gestaltet. Beim Spielen fallen keine Anfragen an eine Bild-API an. Interaktive Elemente wie Kleidung, Ziffern, der Spielstand und die Uhr werden im Browser zusammengesetzt. Einige Symbole verwenden die Emojis des Geräts. Schrift, Kerstin und Thorsten sind lokal verfügbar. Die optionale Webstimme Tibble Tink spricht feste Lerntexte über ElevenLabs. Der Lernland-Server speichert die Aufnahmen für weitere Wiedergaben. Ein freier Chat und die Aufnahme von Kinderstimmen sind nicht vorgesehen.
+Mit Codex wurden Figuren, Spielkarten, Kartenansichten und Landschaften vorab als SVG-Dateien gestaltet. Beim Spielen fallen keine Anfragen an eine Bild-API an. Interaktive Elemente wie Kleidung, Ziffern, der Spielstand und die Uhr werden im Browser zusammengesetzt. Einige Symbole verwenden die Emojis des Geräts. Schrift und die Stimmen Fips, Kerstin und Thorsten sind lokal verfügbar. Fips reagiert auf Eingaben und den Fortschritt einer Aufgabe mit passenden vorab erzeugten Ansagen. Ein freier Chat und die Aufnahme von Kinderstimmen sind nicht vorgesehen.
 
 Das Spiel ist werbefrei. Das [Plakat](Plakat-A4.png), der [Kurzfilm](Lernland-Video.mp4) und die [Beiträge](Werbematerial.md) gehören zur Projektkommunikation. Der QR-Code verweist auf den öffentlichen Projektordner bei GitHub.
 
@@ -46,7 +46,7 @@ Die Ziele von 5’000 Followern, 1’500 Website-Klicks im ersten Jahr, 3’000 
 
 ## Technische Abnahme
 
-- Die automatischen Tests decken Alterswechsel, Lernstufen, Wiederaufnahme, Fehlversuche, Sprachzuordnung, Bildpaket, Bleistift und die direkte Webstimme mit Guthabenprüfung und Zwischenspeicherung ab. Mit `npm test` wiederholen.
+- Die automatischen Tests decken Alterswechsel, Lernstufen, Wiederaufnahme, Fehlversuche, Sprachzuordnung, Bildpaket, Bleistift und die Offline-Wiedergabe samt Spieltipps und Profilwechsel ab. Mit `npm test` wiederholen.
 - Eine lokale Simulation prüfte die Übernahme eines alten Spielstands, ein zweites Profil, die Wiederholung und die Anzeige aller 54 Themen. Der Browsercheck umfasste die Karte, das Alltagsdorf, die Schleife und den Kleider-Editor in simulierten Tabletgrössen.
-- Noch offen sind der Betrieb unter der endgültigen Adresse, das Installieren und Offline-Starten auf echter Hardware und die Beobachtung von mindestens fünf Personen. Für Tibble Tink wurde die direkte Wiedergabe mit einem simulierten Sprachdienst geprüft. Der Hörtest mit der echten Stimme erfordert einen freigeschalteten ElevenLabs-Zugang auf dem Webserver.
+- Noch offen sind der Betrieb unter der endgültigen Adresse, das Installieren und Offline-Starten auf echter Hardware und die Beobachtung von mindestens fünf Personen.
 

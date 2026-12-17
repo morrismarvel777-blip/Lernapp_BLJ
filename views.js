@@ -32,14 +32,20 @@ function header(){
 function home(){
  today();world=-1
  show('home','<div class="titleArt" role="img" aria-label="Lernland">'+logo()+'</div>'+
- btn(companion(p.pet,p.hat),'greet(this)','mascot',hats[p.pet]+' begrüssen')+
+ btn(companion(p.pet,p.hat)+(p.voice&&narrator(p)==='fips'?'<span class="speech">Tipp mich an!</span>':''),'greet(this)','mascot',hats[p.pet]+' begrüssen')+
  btn('<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M6 7Q6 1 13 4L35 18Q40 22 35 26L13 40Q6 43 6 37Z" fill="#fffdf0" stroke="#a94b11" stroke-width="3"/></svg>Abenteuer starten','profiles()','start')+
  btn(svg(hutPic,'-3 -1 108 104')+'<span>Baumhaus</span>',"openForKid('room')",'side tree','Mein Baumhaus')+
  btn(svg(bookPic,'-3 -1 108 104')+'<span>Mein Album</span>',"openForKid('album')",'side album','Mein Album, '+stampCount()+' von 10 Bildern'))
  if(selectedKid)say('home')
 }
 function greet(b){
- say(pick(['come','lake','go','hello']));tone(644);tone(790,.2,.12)
+ if(!p.voice)return selectedKid?soundSettings():profiles()
+ if(narrator(p)==='fips'){
+  const greetings=[p.pet===0?'preview':'home','come','hello','lake','go']
+  const turn=Number(b.dataset.turn||0)
+  say(greetings[turn%greetings.length])
+  b.dataset.turn=turn+1
+ }else{say(pick(['come','lake','go','hello']));tone(644);tone(790,.2,.12)}
  b.querySelector('.friend').animate([{transform:'translateY(0)'},{transform:'translateY(-8%) rotate(-6deg)'},{transform:'translateY(0)'}],{duration:500})
 }
 function mapView(){

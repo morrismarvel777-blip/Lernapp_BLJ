@@ -25,6 +25,7 @@ function setup(){
  const old=db.kids.length>0
  pop(old?'Spielstände übernehmen':'Für Erwachsene · 1 von 2',
  '<p>'+(old?'Bestätige die bisherige PIN und lege deinen Zugang fest. Sterne und Profile bleiben erhalten.':'Richte Lernland auf diesem Gerät ein. Merke dir den Namen und die PIN. Es gibt keine Wiederherstellung per E-Mail.')+'</p>'+
+ '<button type="button" id="sample" data-label="▶ Fips anhören" onclick="previewFips()">▶ Fips anhören</button><div role="status" id="voiceStatus"></div>'+
  '<form id="setup">'+(old?'<label>Bisherige PIN<input id="previous" type="password" inputmode="numeric" maxlength="4" required></label>':'')+authFields(true)+
  '<p role="alert"></p><button class="primary">Weiter '+arrow+'</button></form>')
  $('#setup').onsubmit=async e=>{

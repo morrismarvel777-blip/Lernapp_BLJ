@@ -10,12 +10,11 @@ Spielen
 Tippe auf Abenteuer starten und dein Bild. Zum Ausprobieren eignen sich Enten zählen, Nachfahren und Schuhe binden. Der allgemeine Zurück-Pfeil lässt eine offene Runde bestehen. Auf der Karte führt Weiterüben zur Übersicht. Ein Ausrufezeichen steht für eine offene Runde. Ein roter Pfeil bedeutet drei Fehlversuche, ein orangefarbenes Häkchen einen Erfolg mit Hilfe. Bei fehlerfreier Wiederholung verschwindet die Markierung.
 
 Ton und Stimme
-Über den Lautsprecher kannst du Klänge und Vorlesen getrennt einschalten. Wähle Kerstin oder Thorsten und das gewünschte Tempo. Beim Nachfahren hörst du mit eingeschalteten Klängen das Reiben des Bleistifts. Mit einem Tipp auf das Tier hörst du die aktuelle Aufgabe erneut. Zum Nachsprechen einfach laut mitmachen. Lernland nimmt keinen Ton auf.
+Probiere bei der Einrichtung «Fips anhören» aus oder tippe auf dem Startbildschirm auf das Tier. Im Spiel gibt dir das Tier mit dem Fragezeichen einen Tipp. Am Lautsprecher rechts neben der Aufgabe hörst du die Frage noch einmal.
 
-Tibble Tink auf der Webseite
-Wähle dein Profil und öffne den Lautsprecher. Unter «Ton und Stimme» auf Tibble Tink tippen. Wenn die Hörprobe beginnt, wird die Stimme für dein Profil übernommen. Du brauchst keine Datei zu importieren. Bei der ersten Wiedergabe kann das Laden eines Satzes einen Moment dauern.
+Unter «Ton und Stimme» kannst du Fips, Kerstin oder Thorsten wählen, das Tempo ändern und Klänge und Vorlesen getrennt einschalten. Fips ist für neue Profile und beim Wechsel auf diese Version einmalig für das zuletzt aktive Profil ausgewählt. Eine Stummschaltung bleibt erhalten. Alle drei Stimmen sind in der Datei enthalten und funktionieren ohne Internet. Lernland nimmt keinen Ton auf.
 
-Ist die Stimme grau, zeigt die App den Grund. Für die Webstimme benötigt der Server einen ElevenLabs-Zugang. Diesen richtet die zuständige Person einmal für die Webseite ein. Auf dem eigenen Windows-PC startet Tibble-Tink.cmd die Webseite mit einer verdeckten Schlüsselabfrage, falls keine lokale Variable gesetzt ist. Für die ersten Aufnahmen wird Guthaben benötigt. Offline bleiben Kerstin und Thorsten verfügbar.
+Beim Nachfahren hörst du mit eingeschalteten Klängen das Reiben des Bleistifts. Zum Nachsprechen einfach laut mitmachen.
 
 Für Erwachsene
 Tippe auf das Schloss und gib Benutzername und PIN ein. Hier kannst du Profile anlegen, Spielzeit und Welten einstellen, den Fortschritt ansehen und die PIN ändern. Die Kindersperre ist für ein gemeinsam genutztes Gerät gedacht. Ein lokaler Prüfwert dient zum Abgleich der Eingabe. Nutze eine eigene PIN für dieses Spiel. Es gibt keine Wiederherstellung per E-Mail.

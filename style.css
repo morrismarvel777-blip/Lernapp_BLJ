@@ -425,24 +425,19 @@ small.draft{background:#156687;color:#fff}
 @media(max-width:700px){.guide+#caption{left:64px;right:60px}}
 
 .speaker .friend{width:clamp(56px,10vh,88px)}
-.speakers:has([data-speaker="tibble"]){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.speakers:has([data-speaker="tibble"]) strong{font-size:clamp(15px,3.2vw,18px);overflow-wrap:anywhere}
-
-.speaker small{font-size:16px;color:#196258;font-weight:550}
-.speaker[data-speaker="tibble"] strong{display:none}
-.speaker[data-speaker="tibble"] span{font-size:1em;font-weight:650}
-.speaker[data-speaker="tibble"]:disabled{background:#eee9df;color:#514f49;box-shadow:0 3px #c9b797}
-.speaker[data-speaker="tibble"]:disabled small{color:#685448}
-#tibbleNotice{font-size:17px;line-height:1.3;color:#59472c;margin:4px 8px}
-#tibbleNotice:empty{display:none}
-@media(max-width:490px){
- .speakers:has([data-speaker="tibble"]){grid-template-columns:repeat(2,minmax(0,1fr))}
- .speaker[data-speaker="tibble"]{grid-column:1/-1;flex-direction:row;gap:10px}
- .speaker[data-speaker="tibble"] strong{display:none}
- .speaker[data-speaker="tibble"] span{font-size:19px}
+.speakers{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.speaker span{font-size:clamp(14px,3.2vw,17px);overflow-wrap:anywhere}
+.reader.withTip{position:relative;overflow:visible}
+.reader.withTip::after{content:'?';position:absolute;top:0;right:-3px;background:#fff6ca;color:#5a3b21;border:2px solid #663c28;border-radius:50%;line-height:1.1;width:1.2em;font-size:clamp(17px,2vw,21px);font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+ .guide:has(+ #caption) .withTip .friend{animation:fipsNod .68s ease-in-out infinite alternate;transform-origin:50% 85%}
+ @keyframes fipsNod{from{transform:rotate(-4deg)}to{transform:translateY(-4%) rotate(4deg)}}
 }
-
 @media(max-width:490px){
- .speaker[data-speaker="tibble"]{flex-wrap:wrap}
- .speaker[data-speaker="tibble"] small{font-size:15px}
+ .speakers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .speaker[data-speaker="fips"]{grid-column:1/-1;flex-direction:row;gap:8px;flex-wrap:wrap}
+ .speaker[data-speaker="fips"] .friend{width:54px}
 }
+.mascot .speech{font-size:clamp(15px,min(2.55vh,3.9vw),29px);pointer-events:none}
+.home:has(> #caption) .mascot .speech{visibility:hidden}
+@media(max-width:490px){.mascot .speech{left:57%;max-width:38vw}}

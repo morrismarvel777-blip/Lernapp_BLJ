@@ -1,7 +1,7 @@
 document.querySelector('#land').innerHTML=definitions()+artFile("valley","valley")
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog')
 const animals=['🦊','🐱','🐶','🐼','🐲'],avatars=['👧','👦','👩🏽‍🦱','🧒🏿','👱‍♀️','🧑🏻','👧🏽','👦🏾']
-const profile=(name,age,avatar)=>({name,age,avatar,pet:0,stars:0,stats:{},disabled:[],sound:true,voice:true,narrator:'kerstin',tempo:'normal',limit:0,seconds:0,decor:[],hat:''})
+const profile=(name,age,avatar)=>({name,age,avatar,pet:0,stars:0,stats:{},disabled:[],sound:true,voice:true,narrator:'fips',tempo:'normal',limit:0,seconds:0,decor:[],hat:''})
 const key='lernland-v1'
 let loaded
 try{loaded=JSON.parse(localStorage.getItem(key))}catch{}
@@ -104,5 +104,5 @@ function checkArt(){
 function nextRound(){play(id,g.bonusMode)}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline-Installation nicht verfügbar.'))
 function startApp(){home();if(!db.auth)setup()}
-if(db.tibbleInstalled&&!voiceBank.tibble)restoreVoice().then(startApp)
-else{startApp();checkTibble()}
+if(introduceFips(db)&&loaded)save()
+startApp()

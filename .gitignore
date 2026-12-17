@@ -3,8 +3,4 @@
 *.mp3
 *.wav
 node_modules/
-
-
-.tibble-cache/
 *.lernland
-tibble.js.temp

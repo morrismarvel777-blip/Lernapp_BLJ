@@ -1,7 +1,10 @@
 // Bewegliche Spielsteine reagieren auf Ziehen, Tippen oder die Tastatur.
 const applePic=shape('M50 32C10-2-10 74 31 92Q39 96 50 90C92 110 111 5 50 32','#ed493d','#aa3928',3)+line('M50 33Q54 19 46 9','#744324',5)+shape('M50 26Q53 0 86 7Q77 28 50 26','#62ae43')+line('M22 49Q24 39 33 39','#ffb598',6)
 const fishPic=shape('M9 50Q35 0 75 40L96 24L93 74L73 60Q38 99 9 50','#41bbcf','#246789',3)+oval(34,44,8,9,'#fff')+dot(32,44,5,ink)+shape('M52 53L65 39Q81 61 52 53','#ffbb51')
-const clockArt=h=>dot(50,50,45,'#ed7043')+dot(50,50,38,milk)+repeat(12,j=>group(50,50,1,line('M0-33V-30',ink,3),30*j))+line('M50 50V21',ink,4)+group(50,50,1,line('M0 0V-20','#c53422',6),h*30)+dot(50,50,4,ink)
+const clockArt=h=>dot(50,50,45,'#ed7043')+dot(50,50,38,milk)+repeat(12,j=>{
+ const angle=Math.PI*j/6
+ return '<text x="'+(50+31*Math.sin(angle))+'" y="'+(53.2-31*Math.cos(angle))+'" font-size="10" font-weight="650" text-anchor="middle" fill="'+ink+'">'+(j||12)+'</text>'
+})+line('M50 50V26',ink,3)+group(50,50,1,line('M0 0V-17','#c53422',5),h*30)+dot(50,50,4,ink)
 const coin=v=>dot(50,51,44,'#7185a2')+dot(50,48,43,'#dee9ec')+dot(50,48,38,'#95a8bb')+dot(50,48,35,'#cedce1')+'<text x="50" y="64" fill="#304358" font-size="53" text-anchor="middle">'+v+'</text>'
 function token(x){
  if(animals.includes(x))return companion(animals.indexOf(x))
@@ -11,6 +14,32 @@ function token(x){
 }
 const memoryPics=['🍎','🐟','🌷','🐥','🤖','🏠','🐲','🍋']
 const isMulti=()=>g.answer?.length>1||id==='pattern'
+// Das Tier hilft beim aktuellen Schritt, der Lautsprecher wiederholt die Frage.
+function friendTip(k,round){
+ if(k==='shoes')return instruction(k,round)
+ if(k==='robot'&&!round.blocks?.length)return 'help_robotStart'
+ if(k==='trace'&&!round.cover)return 'help_traceStart'
+ if(k==='count'&&round.tapped)return round.tapped===round.answer[0]?'tip_last':'help_more'
+ if(k==='plus'&&round.apples===round.a+round.b)return 'help_sum'
+ if(k==='minus'&&round.apples===round.b)return 'help_left'
+ if(k==='plus'&&round.apples)return 'help_plusMore'
+ if(k==='minus'&&round.apples)return 'help_minusMore'
+ if(k==='money'&&!round.used.length)return 'help_first'
+ return fipsText['help_'+k]?'help_'+k:'tip_'+k
+}
+function syncReader(){
+ const b=$('.guide .reader')
+ if(!b)return
+ const tips=p.voice&&narrator(p)==='fips'
+ b.classList.toggle('withTip',tips)
+ b.title=!p.voice?'Vorlesen einschalten':tips?'Fips um einen Tipp bitten':'Aufgabe vorlesen'
+ b.setAttribute('aria-label',b.title)
+}
+function askFriend(){
+ if(g.done)return
+ if(!p.voice||narrator(p)!=='fips')return listen()
+ say(friendTip(id,g))
+}
 function listen(){
  if(g.done)return
  if(!p.voice){soundSettings();return}
@@ -174,7 +203,7 @@ function retry(b){
   let idx=g.items.findIndex((v,i)=>v===g.answer[g.used.length]&&!document.querySelectorAll('.option')[i]?.disabled)
   if(idx>=0)document.querySelectorAll('.option')[idx]?.animate([{outline:'5px solid #fac534'},{outline:'0 solid transparent'}],1600)
  }
- tone(285);say(hintClip())
+ tone(285);say(narrator(p)==='fips'&&!['money','robot'].includes(id)?friendTip(id,g):hintClip())
 }
 function win(){
  if(g.done)return
@@ -208,7 +237,8 @@ function play(k,bonusMode=false){
  },repeating)
  g.repeating=repeating;l=g.l
  try{
- show('game','<article><div class="guide">'+btn(companion(p.pet,p.hat),'listen()','reader','Aufgabe vorlesen')+'<div><small>'+worlds[world][0]+' · Stufe '+(l+1)+' '+lives()+'</small><h2>'+g.title+'</h2></div>'+btn(icon('M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8M19 5q7 7 0 14'),'listen()','round','Anhören')+'</div><div id="board"></div><div aria-live="polite" id="hint"></div></article>')
+ show('game','<article><div class="guide">'+btn(companion(p.pet,p.hat),'askFriend()','reader','Aufgabe vorlesen')+'<div><small>'+worlds[world][0]+' · Stufe '+(l+1)+' '+lives()+'</small><h2>'+g.title+'</h2></div>'+btn(icon('M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8M19 5q7 7 0 14'),'listen()','round','Anhören')+'</div><div id="board"></div><div aria-live="polite" id="hint"></div></article>')
+ syncReader()
  if(p.voice)listen()
  if(id==='money')return drawShop()
  if(id==='robot')return drawRobot()

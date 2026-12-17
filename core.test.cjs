@@ -58,16 +58,16 @@ test('Schwierigkeit steigt nach drei Treffern und sinkt nach zwei schwierigen Ru
 function lessons(){
  const context={window:{addEventListener(){}}}
  vm.createContext(context)
- for(const f of ['games','art','playground','kerstin','thorsten','lessons','tibble','voice']){
+ for(const f of ['games','art','playground','kerstin','thorsten','lessons','fips','voice']){
   vm.runInContext(fs.readFileSync(f+'.js','utf8'),context,{filename:f+'.js'})
  }
- vm.runInContext('let p={stats:{}},world=0;Object.assign(globalThis,{worlds,words,transcript,optionClips,kerstinAudio,thorstenAudio,quiz})',context)
+ vm.runInContext('let p={stats:{}},world=0;Object.assign(globalThis,{worlds,words,transcript,optionClips,kerstinAudio,thorstenAudio,fipsAudio,fipsText,quiz})',context)
  return context
 }
-test('Alle Themen und Schwierigkeitsstufen haben spielbare Aufgaben und zwei Stimmen',()=>{
+test('Alle Themen und Schwierigkeitsstufen haben spielbare Aufgaben und drei Stimmen',()=>{
  const ctx=lessons()
  for(const key of Object.keys(ctx.transcript)){
-  for(const voice of [ctx.kerstinAudio,ctx.thorstenAudio])assert.ok(Buffer.from(voice[key],'base64').length>600,key)
+  for(const voice of [ctx.kerstinAudio,ctx.thorstenAudio,ctx.fipsAudio])assert.ok(Buffer.from(voice[key],'base64').length>600,key)
  }
  let count=0
  for(const w of ctx.worlds){
@@ -97,7 +97,7 @@ test('Web-App und Einzeldatei enthalten dieselben Bilder und Tonbibliotheken',()
  }
  assert.ok(!page.includes('<script src='))
  assert.ok(!page.includes('serviceWorker.register'))
- for(const f of ['kerstin.js','thorsten.js','lessons.js'])assert.ok(files.includes('./'+f))
+ for(const f of ['kerstin.js','thorsten.js','lessons.js','fips.js'])assert.ok(files.includes('./'+f))
 })
 
 test('Bleistift reagiert auf den aktiven Finger, Stopp und deaktivierte Klänge',()=>{
@@ -115,137 +115,86 @@ test('Bleistift reagiert auf den aktiven Finger, Stopp und deaktivierte Klänge'
  calls.length=0;scope.p.sound=false;scope.pencilStart(e);assert.deepEqual(calls,[])
 })
 
-test('Tibble Tink steht als Webstimme und mit vollständigen Altaufnahmen bereit',()=>{
- const {matches,valid,text}=require('./tibble.cjs')
- assert.ok(matches('Tibble Tink - Quirky & Zippy'))
- assert.ok(!matches('Tink'))
- assert.ok(!valid(Buffer.alloc(1500)))
- assert.ok(text.preview.includes('Lernland'))
- for(const available of [0,1,2]){
-  const ctx={transcript:{preview:'Hallo',go:'Los'},kerstinAudio:{},thorstenAudio:{},tibbleAudio:[{},{preview:'a'},{preview:'a',go:'b'}][available]}
-  vm.runInNewContext(fs.readFileSync('voice.js','utf8')+'\nthis.active=!!voiceBank.tibble;this.online=!!narrators.tibble',ctx)
-  assert.equal(ctx.active,available===2);assert.ok(ctx.online)
- }
-})
 
-test('Der Starter aktualisiert ausschliesslich eine unveränderte Lernland-Kopie',t=>{
- const {desktopSync}=require('./tibble.cjs'),os=require('node:os'),path=require('node:path')
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lernland-copy-'))
- t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
- const project=path.join(dir,'Lernland'),game=path.join(project,'spiel.html'),desktop=path.join(dir,'Lernland.html')
- fs.mkdirSync(project)
- fs.writeFileSync(game,'alt')
- assert.equal(desktopSync(project)(),false)
- fs.writeFileSync(desktop,'alt')
- const update=desktopSync(project)
- fs.writeFileSync(game,'neu')
- assert.equal(update(),true)
- assert.equal(fs.readFileSync(desktop,'utf8'),'neu')
- const concurrent=desktopSync(project)
- fs.writeFileSync(desktop,'eigene Version')
- assert.equal(concurrent(),false)
- assert.equal(desktopSync(project)(),false)
- assert.equal(fs.readFileSync(desktop,'utf8'),'eigene Version')
-})
-test('Tibble Tink prüft Guthaben und stoppt vor einer möglichen Zusatzabrechnung',()=>{
- const {balance}=require('./tibble.cjs')
- const account={character_count:800,character_limit:1000}
- assert.equal(balance({...account,max_character_limit_extension:0}),200)
- assert.equal(balance({...account,allowed_to_extend_character_limit:false}),200)
- assert.throws(()=>balance({...account,allowed_to_extend_character_limit:true,max_character_limit_extension:1000}),/Zusatzkosten/)
- assert.throws(()=>balance({}),/Guthaben/)
-})
-test('Erzeugung nutzt jeden Satz einmal, behält Zwischenschritte und versendet nur Ansagetexte',async t=>{
- const {generate}=require('./tibble.cjs'),os=require('node:os'),path=require('node:path')
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lernland-test-'))
- t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
- const calls=[]
- let enough=false,fail=true
- const request=async (url,body)=>{
-  if(url.startsWith('v2/voices'))return {voices:[{name:'Tibble Tink - Quirky & Zippy',voice_id:'demo'}]}
-  if(url==='v1/user/subscription')return {character_count:0,character_limit:enough?500:1,max_character_limit_extension:0}
-  assert.ok(url.startsWith('v1/text-to-speech/demo?'))
-  assert.deepEqual(Object.keys(body).sort(),['language_code','model_id','text'])
-  calls.push(body.text)
-  if(fail&&calls.length===2)throw Error('Unterbrechung')
-  return Buffer.concat([Buffer.from('ID3'),Buffer.alloc(600)])
+test('Fips hat eigene lokale MP3-Aufnahmen und Texte für alle Tipps',()=>{
+ const ctx=lessons()
+ const keys=new Set([...Object.keys(ctx.transcript),...Object.keys(ctx.fipsText)])
+ assert.equal(keys.size,488)
+ assert.equal(Object.keys(ctx.fipsAudio).length,keys.size)
+ for(const k of keys){
+  const audio=ctx.fipsAudio[k]
+  assert.ok(audio&&audio!==ctx.kerstinAudio[k]&&audio!==ctx.thorstenAudio[k],k)
+  const data=Buffer.from(audio,'base64')
+  assert.ok(data.length>600&&data[0]===255&&(data[1]&224)===224,k)
  }
- const opts={request,dir,lines:{a:'Hallo',b:'Hallo',c:'Bravo'},voiceId:'',log(){}}
- await assert.rejects(generate(opts),/Guthaben/)
- assert.deepEqual(calls,[])
- enough=true
- await assert.rejects(generate(opts),/Unterbrechung/)
- fail=false
- const pack=await generate(opts)
- assert.equal(pack.a,pack.b)
- assert.deepEqual(Object.keys(pack),['a','b','c'])
- assert.deepEqual(await generate(opts),pack)
- assert.deepEqual(calls,['Hallo','Bravo','Bravo'])
-})
-
-test('Webstimme funktioniert ohne Import und liefert ohne Schlüssel eine klare Rückmeldung',async t=>{
- const {createServer}=require('./server.cjs')
- const {onlineVoice}=require('./tibble.cjs')
- const server=createServer(onlineVoice({request:null}))
- await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
- t.after(()=>server.close())
- const url='http://127.0.0.1:'+server.address().port+'/api/tibble/'
- assert.deepEqual(await (await fetch(url+'status')).json(),{enabled:false})
- const res=await fetch(url+'preview',{method:'POST',headers:{'X-Lernland':'speech'}})
- assert.equal(res.status,503);assert.deepEqual(await res.json(),{error:'disabled'})
- const html=fs.readFileSync('spiel.html','utf8')
- assert.ok(!html.includes('Sprachpaket auswählen'))
- assert.ok(!html.includes('ELEVENLABS_API_KEY'))
- assert.ok(!html.includes('xi-api-key'))
-})
-test('Webserver liefert nur feste Lerntexte, bündelt parallele Abrufe und nutzt den Cache nach einem Neustart',async t=>{
- const {createServer}=require('./server.cjs'),{onlineVoice,text}=require('./tibble.cjs')
- const dir=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'lernland-online-'))
- t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
- const requests=[]
- const clip=Buffer.concat([Buffer.from('ID3'),Buffer.alloc(700)])
- const request=async (route,body)=>{
-  requests.push({route,body})
-  if(route.startsWith('v2/voices'))return {voices:[{name:'Tibble Tink - Quirky & Zippy',voice_id:'demo'}]}
-  if(route==='v1/user/subscription')return {character_count:10,character_limit:5000,allowed_to_extend_character_limit:false}
-  assert.equal(route,'v1/text-to-speech/demo?output_format=mp3_44100_128')
-  assert.deepEqual(body,{text:text.preview,model_id:'eleven_multilingual_v2',language_code:'de'})
-  return clip
- }
- const config={dir,request,voiceId:''}
- const server=createServer(onlineVoice(config))
- await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
- t.after(()=>server.close())
- const url='http://127.0.0.1:'+server.address().port+'/api/tibble/'
- const opts={method:'POST',headers:{'X-Lernland':'speech'}}
- assert.deepEqual(await (await fetch(url+'status')).json(),{enabled:true})
- assert.equal((await fetch(url+'preview')).status,405)
- assert.equal((await fetch(url+'preview',{method:'POST'})).status,403)
- assert.equal((await fetch(url+'preview',{...opts,body:'Zusatztext'})).status,400)
- assert.equal((await fetch(url+'unbekannt',opts)).status,404)
- assert.equal(requests.length,0)
- const results=await Promise.all(Array.from({length:5},()=>fetch(url+'preview',opts)))
- for(const response of results){
-  assert.equal(response.headers.get('content-type'),'audio/mpeg')
-  assert.ok(Buffer.from(await response.arrayBuffer()).equals(clip))
- }
- assert.ok((await onlineVoice(config).read('preview')).equals(clip))
- assert.equal(requests.filter(req=>req.body).length,1)
-})
-test('Kein kostenpflichtiger Aufruf ohne Guthaben oder bei möglicher Zusatzabrechnung',async t=>{
- const {onlineVoice}=require('./tibble.cjs')
- const dir=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'lernland-guthaben-'))
- t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
- for(const [expected,allowed] of [['billing',true],['credit',false]]){
-  let charges=0
-  const request=async(route,body)=>{
-   if(body)charges++
-   if(route.startsWith('v2/voices'))return {voices:[{voice_id:'demo',name:'Tibble Tink'}]}
-   return {character_count:98,character_limit:100,allowed_to_extend_character_limit:allowed}
+ for(const w of ctx.worlds)for(const [,k] of w.slice(3)){
+  for(let level=0;level<3;level++){
+   const round={...ctx.makeRound(k,level),used:[]}
+   assert.ok(keys.has(ctx.friendTip(k,round)),k)
   }
-  const service=onlineVoice({dir,request,voiceId:''})
-  await assert.rejects(service.read('preview'),{code:expected})
-  assert.equal(charges,0)
  }
 })
-
+test('Fips berücksichtigt den aktuellen Spielzug und die Reihenfolge der Schleife',()=>{
+ const ctx=lessons()
+ const cases=[
+  ['count',{answer:[4]},'tip_count'],['count',{answer:[4],tapped:2},'help_more'],
+  ['count',{answer:[4],tapped:4},'tip_last'],['plus',{a:2,b:1,apples:2},'help_plusMore'],
+  ['plus',{a:2,b:1,apples:3},'help_sum'],['minus',{b:2,apples:1},'help_minusMore'],
+  ['minus',{b:2,apples:2},'help_left'],['trace',{cover:0},'help_traceStart'],['trace',{cover:5},'tip_trace'],
+  ['money',{used:[]},'help_first'],['money',{used:[1]},'help_money'],
+  ['robot',{blocks:[]},'help_robotStart'],['robot',{blocks:[1]},'help_robot'],
+  ...[0,1,2,3].map(n=>['shoes',{used:Array(n)},'shoe'+n])
+ ]
+ for(const [k,r,expected] of cases){
+  assert.equal(ctx.friendTip(k,r),expected)
+  assert.ok(ctx.fipsAudio[expected],expected)
+ }
+})
+test('Die erste Umstellung bewahrt Sterne, Stummschaltung und spätere Stimmwahl',()=>{
+ const ctx=lessons()
+ const db={kids:[{narrator:'thorsten'},{narrator:'kerstin',stars:8,voice:false,tempo:'slow'},{narrator:'tibble'}],index:1}
+ assert.equal(ctx.introduceFips(db),true)
+ assert.deepEqual(db.kids[1],{narrator:'fips',stars:8,voice:false,tempo:'slow'})
+ assert.equal(db.kids[0].narrator,'thorsten')
+ assert.equal(db.kids[2].narrator,'fips')
+ db.kids[1].narrator='kerstin'
+ assert.equal(ctx.introduceFips(db),false)
+ assert.equal(db.kids[1].narrator,'kerstin')
+ assert.equal(ctx.introduceFips({kids:[],index:0}),true)
+})
+test('Wiedergabe nutzt die eingebetteten Daten, stoppt beim Wechsel und bleibt stumm auf Wunsch',()=>{
+ const ctx=lessons(),events=[]
+ ctx.document={querySelector:()=>null}
+ ctx.hideCaption=()=>{}
+ ctx.showCaption=(key,who)=>events.push([key,who])
+ ctx.Audio=class{
+  play(){this.onplaying();return Promise.resolve()}
+  pause(){}
+ }
+ vm.runInContext("p.voice=true;p.narrator='fips';p.tempo='slow';say('count')",ctx)
+ const player=vm.runInContext('player',ctx)
+ assert.equal(player.src,'data:audio/mpeg;base64,'+ctx.fipsAudio.count)
+ assert.equal(player.playbackRate,.84)
+ const late=player.onplaying
+ vm.runInContext("say('help_clock')",ctx)
+ late()
+ vm.runInContext("p.narrator='thorsten';say('count');p.voice=false;say('plus')",ctx)
+ assert.deepEqual(events,[['count','fips'],['help_clock','fips'],['count','thorsten']])
+ assert.equal(player.src,'data:audio/mpeg;base64,'+ctx.thorstenAudio.count)
+})
+test('Die Einzeldatei enthält Fips vollständig und benötigt keinen Sprachdienst',()=>{
+ const page=fs.readFileSync('spiel.html','utf8')
+ assert.ok(page.includes(fs.readFileSync('fips.js','utf8')))
+ assert.doesNotMatch(page,/\bfetch\(|\/api\/tibble|elevenlabs|tibbleNotice|voicepack\.js/i)
+})
+test('Der optionale Server liefert die eingebettete Stimme und den Gesundheitstest',async t=>{
+ const server=require('./server.cjs').createServer()
+ await new Promise((resolve,reject)=>server.on('error',reject).listen(0,'127.0.0.1',resolve))
+ t.after(()=>server.close())
+ const base='http://127.0.0.1:'+server.address().port
+ assert.equal(await (await fetch(base+'/health')).text(),'OK')
+ const audio=await fetch(base+'/fips.js')
+ assert.equal(audio.status,200)
+ assert.ok((await audio.text())===fs.readFileSync('fips.js','utf8'))
+ assert.equal((await fetch(base+'/api/tibble/status')).status,404)
+})

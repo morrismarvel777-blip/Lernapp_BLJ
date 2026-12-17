@@ -5,13 +5,13 @@ function artFile(name,cls='cardArt',alt=''){
  return '<img draggable="false" class="'+cls+'" src="'+src+'" alt="'+alt+'">'
 }
 function hideCaption(){document.querySelector('#caption')?.remove()}
-function showCaption(key){
+function showCaption(key,who){
  hideCaption()
  const bubble=document.createElement('aside')
  bubble.id='caption'
  bubble.setAttribute('role','status')
- bubble.innerHTML=companion(p.pet)+'<span></span>'
- bubble.querySelector('span').textContent=transcript[key]
+ bubble.innerHTML=companion(key==='preview'&&who==='fips'?0:p.pet)+'<span></span>'
+ bubble.querySelector('span').textContent=who==='fips'?(fipsText[key]||transcript[key]):transcript[key]
  if(modal.open)modal.prepend(bubble)
  else if(screen==='topics')$('.worldIntro').appendChild(bubble)
  else if(screen==='game'&&!g.done)$('.guide').after(bubble)
