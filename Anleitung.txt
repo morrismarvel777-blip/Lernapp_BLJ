@@ -1,0 +1,24 @@
+LERNLAND  ·  Kurzanleitung
+
+Sofort spielen
+Öffne index.html im Browser. Die separate spiel.html enthält dasselbe Spiel in einer einzigen Datei. Sie lässt sich ohne Installation weitergeben. Für dauerhafte Spielstände immer denselben Browser, dieselbe Datei und denselben Speicherort verwenden.
+
+Installierbare Version unter Windows
+Node.js ab Version 18 muss verfügbar sein. Starte Start.cmd und lasse das Fenster während der ersten Nutzung geöffnet. Öffne bei Bedarf http://127.0.0.1:4173/ in Edge oder Chrome. Wähle im Browsermenü die Installation als App, sofern angeboten. Nach dem ersten vollständigen Laden werden die Spieldateien für die Offline-Nutzung zwischengespeichert. Die Installation hängt vom Browser ab.
+
+Tablet
+Für die Installation auf einem anderen Gerät müssen die HTML-, CSS-, JS-, SVG-, PNG- und Manifestdateien gemeinsam auf einem HTTPS-Webserver liegen. Dann im Tablet-Browser öffnen und zum Startbildschirm hinzufügen. Der lokale Windows-Server ist nur auf dem eigenen PC erreichbar.
+
+Erwachsenenbereich
+Tippe auf das Schloss. Die Start-PIN ist 4826. Bitte ändere sie vor der Nutzung durch Kinder. Verwende keine wichtige PIN. Die PIN ist eine einfache Kindersperre und liegt zusammen mit den Profilen unverschlüsselt im lokalen Browserspeicher.
+Das Beispielprofil Mia kann umbenannt werden. Wähle Name, Alter, Bild, Tageslimit, Klänge, Vorlesen und verfügbare Welten. Speichere unten im Formular. Über das Profilbild auf der Startseite wechselt ihr zwischen Kindern. Für die Sprachausgabe wird eine deutsche Stimme des Geräts oder Browsers benötigt. Sie ist anfangs ausgeschaltet.
+
+Spielfortschritt
+Drei verschiedene gelöste Spiele pro Welt schalten ein Bild im Album frei. Frühere Erfolge zählen mit. „Noch mal“ startet eine weitere Runde desselben Spiels. „Weiter“ führt zu einem neuen Thema.
+Du kannst Spielsteine und Münzen antippen oder in die Ablage ziehen. Am Kiosk gibt es mehrere richtige Kombinationen. Tippe beim Zählen die Enten an. Den Roboter kannst du auch mit den Pfeiltasten steuern. Im Baumhaus hängt das letzte fertige Bild aus dem Malstudio.
+Jede gelöste Aufgabe bringt einen Stern. Im Baumhaus werden damit nach und nach Schmuck, Hüte und ein Bonusspiel verfügbar. Die Sterne bleiben erhalten. Eine Welt zählt nach dem ersten Stern als besucht.
+Das Alter bestimmt die Startstufe. Nach drei fehlerfreien Runden steigt die Stufe, nach zwei Runden mit Hilfebedarf sinkt sie. Das Tageslimit zählt die Zeit in laufenden Aufgaben. Freies Malen wird nach Zeichenstrecke bewertet, Nachfahren nach abgedeckter Fläche.
+Die Spielstände bleiben pro Browser und Adresse getrennt. Es gibt keine Synchronisierung. Beim Löschen der Browserdaten gehen die Spielstände verloren.
+
+Aufbau
+games.js enthält Themen und Aufgaben, app.js die Profile, views.js die Ansichten, playground.js die Spiele, art.js und fox.svg die Illustrationen. Die Schrift Fredoka ist in style.css eingebettet. Ihre Lizenz liegt in Fredoka-Lizenz.txt. style.css steuert die Darstellung. Bei Änderungen die Versionsnummer in sw.js erhöhen und neue Offline-Dateien in die Liste aufnehmen.
