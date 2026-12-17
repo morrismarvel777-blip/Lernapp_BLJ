@@ -423,3 +423,19 @@ small.draft{background:#156687;color:#fff}
 @media(max-width:700px){.shoes .option .cardArt{width:clamp(76px,22vw,126px)}}
 .guide+#caption{left:125px;right:96px}
 @media(max-width:700px){.guide+#caption{left:64px;right:60px}}
+
+.speaker .friend{width:clamp(56px,10vh,88px)}
+.speakers:has([data-speaker="tibble"]){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.speakers:has([data-speaker="tibble"]) strong{font-size:clamp(15px,3.2vw,18px);overflow-wrap:anywhere}
+#voiceImport,.addTibble{margin:18px auto 6px;display:block;font-size:18px}
+#voiceImport{padding:8px 14px;background:#e7f3e6;border-radius:19px}
+#voiceImport summary{cursor:pointer;padding-top:9px;font-size:20px}
+#voiceImport p{font-size:17px;overflow-wrap:anywhere}
+#voiceFile[hidden]{display:none}
+.addTibble{display:flex;color:#175c58;background:#e6f3e2}
+@media(max-width:490px){
+ .speakers:has([data-speaker="tibble"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .speaker[data-speaker="tibble"]{grid-column:1/-1;flex-direction:row;gap:10px}
+ .speaker[data-speaker="tibble"] strong{display:none}
+ .speaker[data-speaker="tibble"] span{font-size:19px}
+}

@@ -127,3 +127,51 @@ test('Tibble Tink wird erst mit einem vollständigen Paket sichtbar',()=>{
   assert.equal(ctx.active,available===2)
  }
 })
+
+test('Tibble Tink prüft Guthaben und stoppt vor einer möglichen Zusatzabrechnung',()=>{
+ const {balance}=require('./tibble.cjs')
+ const account={character_count:800,character_limit:1000}
+ assert.equal(balance({...account,max_character_limit_extension:0}),200)
+ assert.equal(balance({...account,allowed_to_extend_character_limit:false}),200)
+ assert.throws(()=>balance({...account,allowed_to_extend_character_limit:true,max_character_limit_extension:1000}),/Zusatzkosten/)
+ assert.throws(()=>balance({}),/Guthaben/)
+})
+test('Erzeugung nutzt jeden Satz einmal, behält Zwischenschritte und versendet nur Ansagetexte',async t=>{
+ const {generate}=require('./tibble.cjs'),os=require('node:os'),path=require('node:path')
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lernland-test-'))
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+ const calls=[]
+ let enough=false,fail=true
+ const request=async (url,body)=>{
+  if(url.startsWith('v2/voices'))return {voices:[{name:'Tibble Tink - Quirky & Zippy',voice_id:'demo'}]}
+  if(url==='v1/user/subscription')return {character_count:0,character_limit:enough?500:1,max_character_limit_extension:0}
+  assert.ok(url.startsWith('v1/text-to-speech/demo?'))
+  assert.deepEqual(Object.keys(body).sort(),['language_code','model_id','text'])
+  calls.push(body.text)
+  if(fail&&calls.length===2)throw Error('Unterbrechung')
+  return Buffer.concat([Buffer.from('ID3'),Buffer.alloc(600)])
+ }
+ const opts={request,dir,lines:{a:'Hallo',b:'Hallo',c:'Bravo'},voiceId:'',log(){}}
+ await assert.rejects(generate(opts),/Guthaben/)
+ assert.deepEqual(calls,[])
+ enough=true
+ await assert.rejects(generate(opts),/Unterbrechung/)
+ fail=false
+ const pack=await generate(opts)
+ assert.equal(pack.a,pack.b)
+ assert.deepEqual(Object.keys(pack),['a','b','c'])
+ assert.deepEqual(await generate(opts),pack)
+ assert.deepEqual(calls,['Hallo','Bravo','Bravo'])
+})
+test('Nur ein passendes und vollständiges Offline-Sprachpaket kann aktiviert werden',()=>{
+ const scope={atob}
+ vm.runInNewContext(fs.readFileSync('voicepack.js','utf8'),scope)
+ const lines={preview:'Guten Morgen',win:'Prima'}
+ const audio=Buffer.concat([Buffer.from('ID3'),Buffer.alloc(730)]).toString('base64')
+ const data={format:'lernland-tibble-v1',text:lines,clips:{preview:audio,win:audio}}
+ assert.equal(scope.validateVoicePack(data,lines).win,audio)
+ assert.throws(()=>scope.validateVoicePack(data,{...lines,win:'Anderer Text'}))
+ assert.throws(()=>scope.validateVoicePack({...data,clips:{win:audio}},lines))
+ assert.throws(()=>scope.validateVoicePack({...data,clips:{preview:audio,win:Buffer.alloc(830).toString('base64')}},lines))
+})
+

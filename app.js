@@ -43,7 +43,7 @@ function admin(i=db.index,user=editingUser){
  modal.scrollTop=0
  $('#edit').onsubmit=async e=>{e.preventDefault()
  const name=$('#edit input').value.trim(),disabled=Array.from(document.querySelectorAll('.enabled')).flatMap((el,j)=>el.checked?[]:[j])
- if(!validName(name)||disabled.length===10){$('#edit p[role]').textContent='Bitte Name und mindestens eine Welt wählen.';return}
+ if(!validName(name)||disabled.length===10)return formError('Bitte Name und mindestens eine Welt wählen.')
  const birth=$('#birth0').value
  if(!checkBirth(birth,db.kids[i]))return formError('Prüfe das Geburtsdatum. Neue Profile sind für 3 bis 8 Jahre vorgesehen.')
  const newPin=$('#newPin').value,form=e.target
@@ -103,5 +103,6 @@ function checkArt(){
 }
 function nextRound(){play(id,g.bonusMode)}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline-Installation nicht verfügbar.'))
-home()
-if(!db.auth)setup()
+function startApp(){home();if(!db.auth)setup()}
+if(db.tibbleInstalled&&!voiceBank.tibble)restoreVoice().then(startApp)
+else startApp()

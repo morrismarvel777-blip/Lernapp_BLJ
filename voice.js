@@ -2,7 +2,10 @@
 let player, playId=0, previewing=false
 const narrators={kerstin:'Frauenstimme',thorsten:'Männerstimme'}
 const voiceBank={kerstin:kerstinAudio,thorsten:thorstenAudio}
-if(Object.keys(transcript).every(k=>tibbleAudio[k])){narrators.tibble='Charakterstimme';voiceBank.tibble=tibbleAudio}
+function enableTibble(clips){
+ if(Object.keys(transcript).every(k=>clips[k])){narrators.tibble='Charakterstimme';voiceBank.tibble=clips}
+}
+enableTibble(tibbleAudio)
 const speeds={slow:0.84,normal:1,fast:1.13}
 const narrator=kid=>Object.hasOwn(narrators,kid.narrator)?kid.narrator:'kerstin'
 const tempo=kid=>Object.hasOwn(speeds,kid.tempo)?kid.tempo:'normal'
@@ -76,14 +79,16 @@ function praiseClip(fresh){
  if(fresh)return 'sticker'
  return ({paint:'picture',money:'paid',robot:'goal',shop:'packed'})[id]||pick(['win1','win2','win3','win4'])
 }
-function voiceOptions(kid,adult=false){
- const v=narrator(kid)
- const faces=Object.entries(narrators).map(([key,name],i)=>
-  '<button type="button" class="speaker" data-speaker="'+key+'" aria-pressed="'+(key===v)+'" onclick="selectSpeaker(this)">'+childPic(i)+'<strong>'+name+'</strong><span>'+(['Kerstin','Thorsten','Tibble Tink'][i])+'</span></button>'
+function speakerButtons(v){
+ return Object.entries(narrators).map(([key,name],i)=>
+  '<button type="button" class="speaker" data-speaker="'+key+'" aria-pressed="'+(key===v)+'" onclick="selectSpeaker(this)">'+(key==='tibble'?companion(0):childPic(i))+'<strong>'+name+'</strong><span>'+(['Kerstin','Thorsten','Tibble Tink'][i])+'</span></button>'
  ).join('')
+}
+function voiceOptions(kid,adult=false){
+ const faces=speakerButtons(narrator(kid))
  return '<section id="voicePanel" data-adult="'+adult+'"><h3>Wer liest vor?</h3><div class="speakers">'+faces+'</div>'+
  '<label>Tempo<select id="tempo" onchange="changeTempo()">'+Object.keys(speeds).map((key,i)=>'<option value="'+key+'" '+(key===tempo(kid)?'selected':'')+'>'+['Langsam','Normal','Schneller'][i]+'</option>').join('')+'</select></label>'+
- '<button type="button" id="sample" onclick="sampleVoice()">▶ Anhören</button><div role="status" id="voiceStatus"></div></section>'
+ '<button type="button" id="sample" onclick="sampleVoice()">▶ Anhören</button><div role="status" id="voiceStatus"></div>'+voiceImport(adult)+'</section>'
 }
 function selectedNarrator(){return $('#voicePanel [aria-pressed="true"]').dataset.speaker}
 function sampleVoice(restart=false){

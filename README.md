@@ -26,7 +26,16 @@ Kerstin und Thorsten lesen die Aufgaben mit wählbarem Tempo vor. Die Sprechblas
 
 Die SVG-Dateien für Landschaft, Karten, Begleiter und Spielmotive wurden vorab mit Codex erstellt. Die App lädt alle Ressourcen lokal. Für die Schrift Fredoka gilt die [SIL Open Font License](Fredoka-Lizenz.txt).
 
-Die optionale dritte Stimme **Tibble Tink – Quirky & Zippy** ist vorbereitet. Sie erscheint erst nach dem Import aller freigegebenen Clips. Mit lokal gesetztem `ELEVENLABS_API_KEY` und Zugriff auf die gewünschte Stimme erzeugt `node tibble.cjs preview ../Tibble-Tink.mp3` genau eine Hörprobe über die [ElevenLabs-API](https://elevenlabs.io/docs/api-reference/text-to-speech/convert/). Das kann Guthaben verbrauchen. `node tibble.cjs list` gibt die Textliste lokal aus. `node tibble.cjs pack <Ordner>` prüft und übernimmt vorbereitete MP3-Dateien mit den Schlüsseln als Dateinamen. Vor Veröffentlichung die Nutzungsrechte prüfen. Der Schlüssel gehört ausschliesslich in die lokale Umgebung.
+### Tibble Tink einrichten
+
+**Ton und Stimme → Tibble Tink einrichten** führt in den geschützten Erwachsenenbereich. Die Charakterstimme wird nach dem Laden aller 434 Ansagen auswählbar. Kerstin und Thorsten funktionieren unabhängig davon. Auf dem Tablet wird kein API-Schlüssel benötigt.
+
+1. Auf einem Windows-PC mit Node.js ab Version 20 das entpackte Projekt öffnen. In ElevenLabs die Stimme **Tibble Tink – Quirky & Zippy** auswählen und die nutzungsbasierte Zusatzabrechnung ausschalten. Für das Erstellen sind Berechtigungen zum Lesen von Stimmen und Guthaben sowie für Text-to-Speech erforderlich.
+2. **Tibble-Tink.cmd** starten. Der Starter liest die lokale Benutzervariable ELEVENLABS_API_KEY oder fragt den Schlüssel bei Bedarf verdeckt für diesen Vorgang ab. Auf anderen Systemen mit gesetzter Umgebungsvariable `node tibble.cjs generate` verwenden. Bei mehrdeutiger Suche kann TIBBLE_VOICE_ID auf die passende Stimmen-ID gesetzt werden.
+3. Der Generator prüft den [Guthabenstatus](https://elevenlabs.io/docs/api-reference/user/subscription/get) und fordert über die [Sprachschnittstelle](https://elevenlabs.io/docs/api-reference/text-to-speech/convert/) nur die festen Lerntexte an. Die 432 verschiedenen Texte umfassen 12’439 Zeichen. Der tatsächliche Verbrauch hängt vom Anbieter ab. Bei zu wenig Guthaben oder möglicher Zusatzabrechnung stoppt der Generator. Bereits vorhandene Aufnahmen bleiben im lokalen Zwischenspeicher. Zum Fortsetzen denselben Starter erneut öffnen.
+4. Nach der Erzeugung enthalten die lokale Web-App und **spiel.html** alle Aufnahmen. Für die Installation auf einem anderen Gerät die erzeugte Datei **Tibble-Tink.lernland** im Erwachsenenbereich über **Sprachpaket auswählen** einlesen. Die App prüft die Vollständigkeit und speichert das Paket in IndexedDB. Dann anhören, das Profil speichern und unter **Ton und Stimme** die gewünschte Stimme wählen.
+
+Für eine einzelne Hörprobe gibt es `node tibble.cjs preview ../Tibble-Tink.mp3`. Mit `node tibble.cjs list` erhält man die lokale Textliste. `node tibble.cjs pack <Ordner>` verarbeitet vorhandene MP3-Dateien mit den Schlüsseln als Dateinamen. Anschliessend den Build ausführen. Beim Import einer fertigen Paketdatei verbraucht die App keine Credits. Die erzeugten Dateien tibble.js und spiel.html enthalten nach dem Build alle Aufnahmen. Vor einer öffentlichen Weitergabe die Nutzungsrechte prüfen. Niemals den Schlüssel einchecken.
 
 ## Entwicklung und Betrieb
 

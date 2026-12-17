@@ -48,5 +48,5 @@ Die Ziele von 5’000 Followern, 1’500 Website-Klicks im ersten Jahr, 3’000 
 
 - Die automatischen Tests decken Alterswechsel, Lernstufen, Wiederaufnahme, Fehlversuche, Sprachzuordnung, Bildpaket, Bleistift und die Freischaltung eines zusätzlichen Sprachpakets ab. Mit `npm test` wiederholen.
 - Eine lokale Simulation prüfte die Übernahme eines alten Spielstands, ein zweites Profil, die Wiederholung und die Anzeige aller 54 Themen. Der Browsercheck umfasste die Karte, das Alltagsdorf, die Schleife und den Kleider-Editor in simulierten Tabletgrössen.
-- Noch offen sind der Betrieb unter der endgültigen Adresse, das Installieren und Offline-Starten auf echter Hardware und die Beobachtung von mindestens fünf Personen. Die separate Hörprobe für Tibble Tink ist kein Beleg für ein vollständiges Sprachpaket.
+- Noch offen sind der Betrieb unter der endgültigen Adresse, das Installieren und Offline-Starten auf echter Hardware und die Beobachtung von mindestens fünf Personen. Die Erzeugung und der lokale Import eines zusätzlichen Sprachpakets für Tibble Tink sind integriert. Der Import wurde mit Testdaten geprüft. Echte Aufnahmen erfordern den lokalen Zugang zu ElevenLabs.
 
