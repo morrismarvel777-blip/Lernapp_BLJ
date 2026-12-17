@@ -1,0 +1,11 @@
+<svg viewBox="0 0 100 100" class="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><style>@keyframes blink{0%,42%,46%,94%,98%,100%{transform:scaleY(1)}44%,96%{transform:scaleY(.06)}}
+@keyframes wave{0%,40%,68%,100%{transform:rotate(0)}46%,59%{transform:rotate(-18deg)}52%,64%{transform:rotate(12deg)}}
+@keyframes nod{50%{transform:rotate(3deg) translateY(3px)}}
+@keyframes flutter{0%,100%{transform:translate(0,0)}47%{transform:translate(68px,-60px)}70%{transform:translate(10px,-40px)}}
+@keyframes sway{50%{transform:rotate(4deg)}}
+.blink,.wave,.nod,.gondola{transform-box:fill-box;transform-origin:center}
+.blink{animation:blink 5.4s infinite}
+.wave{animation:wave 5.5s ease-in-out infinite;transform-origin:80% 87%}
+.nod{animation:nod 4s ease-in-out infinite}
+.flutter{animation:flutter 12s ease-in-out infinite}
+.gondola{animation:sway 4.8s ease-in-out infinite;transform-origin:50% 0}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style><path d="M49 92L50 46M49 78L21 63M49 76L72 56" fill="none" stroke="#39874a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 15L36 25L51 8L63 27L80 16Q82 60 49 60Q18 60 21 15" fill="#fa6459" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>

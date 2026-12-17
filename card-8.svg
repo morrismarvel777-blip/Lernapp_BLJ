@@ -1,0 +1,11 @@
+<svg viewBox="0 0 100 100" class="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><style>@keyframes blink{0%,42%,46%,94%,98%,100%{transform:scaleY(1)}44%,96%{transform:scaleY(.06)}}
+@keyframes wave{0%,40%,68%,100%{transform:rotate(0)}46%,59%{transform:rotate(-18deg)}52%,64%{transform:rotate(12deg)}}
+@keyframes nod{50%{transform:rotate(3deg) translateY(3px)}}
+@keyframes flutter{0%,100%{transform:translate(0,0)}47%{transform:translate(68px,-60px)}70%{transform:translate(10px,-40px)}}
+@keyframes sway{50%{transform:rotate(4deg)}}
+.blink,.wave,.nod,.gondola{transform-box:fill-box;transform-origin:center}
+.blink{animation:blink 5.4s infinite}
+.wave{animation:wave 5.5s ease-in-out infinite;transform-origin:80% 87%}
+.nod{animation:nod 4s ease-in-out infinite}
+.flutter{animation:flutter 12s ease-in-out infinite}
+.gondola{animation:sway 4.8s ease-in-out infinite;transform-origin:50% 0}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style><path d="M50 32C10-2-10 74 31 92Q39 96 50 90C92 110 111 5 50 32" fill="#8ac442" stroke="#4f902d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 33Q54 19 46 9" fill="none" stroke="#744324" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 26Q53 0 86 7Q77 28 50 26" fill="#62ae43" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 49Q24 39 33 39" fill="none" stroke="#ffb598" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>

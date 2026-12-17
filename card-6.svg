@@ -1,0 +1,11 @@
+<svg viewBox="0 0 100 100" class="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><style>@keyframes blink{0%,42%,46%,94%,98%,100%{transform:scaleY(1)}44%,96%{transform:scaleY(.06)}}
+@keyframes wave{0%,40%,68%,100%{transform:rotate(0)}46%,59%{transform:rotate(-18deg)}52%,64%{transform:rotate(12deg)}}
+@keyframes nod{50%{transform:rotate(3deg) translateY(3px)}}
+@keyframes flutter{0%,100%{transform:translate(0,0)}47%{transform:translate(68px,-60px)}70%{transform:translate(10px,-40px)}}
+@keyframes sway{50%{transform:rotate(4deg)}}
+.blink,.wave,.nod,.gondola{transform-box:fill-box;transform-origin:center}
+.blink{animation:blink 5.4s infinite}
+.wave{animation:wave 5.5s ease-in-out infinite;transform-origin:80% 87%}
+.nod{animation:nod 4s ease-in-out infinite}
+.flutter{animation:flutter 12s ease-in-out infinite}
+.gondola{animation:sway 4.8s ease-in-out infinite;transform-origin:50% 0}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style><rect x="3" y="44" width="94" height="23" fill="#fb7846" rx="8"/><path d="M50 26V10" fill="none" stroke="#27414b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="50" cy="10" rx="9" ry="9" fill="#ff6a38"/><rect x="10" y="22" width="80" height="65" fill="#9addd2" rx="15"/><rect x="18" y="31" width="64" height="35" fill="#27414b" rx="12"/><ellipse cx="35" cy="48" rx="7" ry="7" fill="#fff77b"/><ellipse cx="65" cy="48" rx="7" ry="7" fill="#fff77b"/><path d="M41 76H59" fill="none" stroke="#27414b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>

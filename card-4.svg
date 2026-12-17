@@ -1,0 +1,11 @@
+<svg viewBox="0 0 100 100" class="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><style>@keyframes blink{0%,42%,46%,94%,98%,100%{transform:scaleY(1)}44%,96%{transform:scaleY(.06)}}
+@keyframes wave{0%,40%,68%,100%{transform:rotate(0)}46%,59%{transform:rotate(-18deg)}52%,64%{transform:rotate(12deg)}}
+@keyframes nod{50%{transform:rotate(3deg) translateY(3px)}}
+@keyframes flutter{0%,100%{transform:translate(0,0)}47%{transform:translate(68px,-60px)}70%{transform:translate(10px,-40px)}}
+@keyframes sway{50%{transform:rotate(4deg)}}
+.blink,.wave,.nod,.gondola{transform-box:fill-box;transform-origin:center}
+.blink{animation:blink 5.4s infinite}
+.wave{animation:wave 5.5s ease-in-out infinite;transform-origin:80% 87%}
+.nod{animation:nod 4s ease-in-out infinite}
+.flutter{animation:flutter 12s ease-in-out infinite}
+.gondola{animation:sway 4.8s ease-in-out infinite;transform-origin:50% 0}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style><ellipse cx="50" cy="54" rx="41" ry="41" fill="#f74f43"/><path d="M8 24L41 19L48 0L58 21L86 16L63 32L66 49L46 33L28 42L35 30Z" fill="#4b903e" stroke="none" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>
