@@ -198,3 +198,8 @@ test('Der optionale Server liefert die eingebettete Stimme und den Gesundheitste
  assert.ok((await audio.text())===fs.readFileSync('fips.js','utf8'))
  assert.equal((await fetch(base+'/api/tibble/status')).status,404)
 })
+
+test('Alte Profile ohne Einstellung hören die Stimme, eine gewählte Stummschaltung bleibt erhalten',()=>{
+ assert.equal(core.prepare({}).voice,true)
+ assert.equal(core.prepare({voice:false}).voice,false)
+})

@@ -12,7 +12,7 @@ Tippe auf Abenteuer starten und dein Bild. Zum Ausprobieren eignen sich Enten z�
 Ton und Stimme
 Probiere bei der Einrichtung «Fips anhören» aus oder tippe auf dem Startbildschirm auf das Tier. Im Spiel gibt dir das Tier mit dem Fragezeichen einen Tipp. Am Lautsprecher rechts neben der Aufgabe hörst du die Frage noch einmal.
 
-Unter «Ton und Stimme» kannst du Fips, Kerstin oder Thorsten wählen, das Tempo ändern und Klänge und Vorlesen getrennt einschalten. Fips ist für neue Profile und beim Wechsel auf diese Version einmalig für das zuletzt aktive Profil ausgewählt. Eine Stummschaltung bleibt erhalten. Alle drei Stimmen sind in der Datei enthalten und funktionieren ohne Internet. Lernland nimmt keinen Ton auf.
+Unter «Ton und Stimme» kannst du Fips, Kerstin oder Thorsten wählen, das Tempo ändern und Klänge und Vorlesen getrennt einschalten. Fips ist für neue Profile und beim Wechsel auf diese Version einmalig für das zuletzt aktive Profil ausgewählt. Eine Stummschaltung bleibt erhalten. Mit «Fips hören» auf dem Startbildschirm kannst du vor der Profilauswahl trotzdem die Hörprobe abspielen. Für das ganze Spiel wähle nach der Profilauswahl oben den Lautsprecher und tippe auf Fips. Alle drei Stimmen sind in der Datei enthalten und funktionieren ohne Internet. Lernland nimmt keinen Ton auf.
 
 Beim Nachfahren hörst du mit eingeschalteten Klängen das Reiben des Bleistifts. Zum Nachsprechen einfach laut mitmachen.
 

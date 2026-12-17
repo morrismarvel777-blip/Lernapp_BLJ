@@ -34,7 +34,7 @@ Tippe im Spiel auf das Tier mit dem Fragezeichen, um einen Tipp zu hören. Der L
 
 Die neue Figur hat 488 vorab erzeugte Aufnahmen mit eigenen Begrüssungen und Tipps. Als Grundlage dient das lokale Piper-Modell Kerstin mit angepasster Tonhöhe, Satzmelodie und Sprechgeschwindigkeit. Die App wählt passend zum Spielstand einen Clip aus **fips.js** aus. Die Wiedergabe funktioniert ohne Internet, Mikrofon und Zugang zu einem Sprachdienst.
 
-Neue Profile und das zuletzt aktive Profil starten mit Fips. Bei einer bisherigen Stummschaltung bleibt das Vorlesen aus. Über **Ton und Stimme** lassen sich Fips, Kerstin oder Thorsten und das Tempo pro Profil einstellen. Ein Tipp auf die Stimme startet eine Hörprobe. Im Erwachsenenbereich mit **Speichern & spielen** bestätigen.
+Neue Profile und das zuletzt aktive Profil starten mit Fips. Bei einer bisherigen Stummschaltung bleibt das Vorlesen aus. Vor der Profilauswahl spielt **Fips hören** auf Wunsch die Hörprobe ab, ohne die Einstellungen zu ändern. Über **Ton und Stimme** lassen sich Fips, Kerstin oder Thorsten und das Tempo pro Profil einstellen. Ein Tipp auf die Stimme startet eine Hörprobe. Im Erwachsenenbereich mit **Speichern & spielen** bestätigen.
 
 ## Entwicklung und Betrieb
 

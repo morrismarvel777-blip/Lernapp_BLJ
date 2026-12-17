@@ -131,7 +131,7 @@ function selectSpeaker(b){
  sampleVoice(true)
 }
 function updateSwitches(){
- syncReader()
+ syncReader();syncMascot()
  for(const key of ['sound','voice']){
   const b=$('#switch-'+key)
   b.textContent=(key==='sound'?'Klänge ':'Vorlesen ')+(p[key]?'an':'aus')

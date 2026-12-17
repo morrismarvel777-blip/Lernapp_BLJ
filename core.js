@@ -22,6 +22,7 @@ const learning = (() => {
   return true
  }
  function prepare(kid) {
+  kid.voice ??= true
   kid.drafts ??= {}
   kid.review ??= {}
   return kid
