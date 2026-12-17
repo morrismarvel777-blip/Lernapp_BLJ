@@ -1,0 +1,6 @@
+.env
+.env.*
+*.mp3
+*.wav
+node_modules/
+

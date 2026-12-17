@@ -1,12 +1,14 @@
-// Beide Stimmen sind vollständig lokal. Pro Ansage wird nur ein kurzer Clip dekodiert.
+// Die Stimmen sind vollständig lokal. Pro Ansage wird nur ein kurzer Clip dekodiert.
 let player, playId=0, previewing=false
 const narrators={kerstin:'Frauenstimme',thorsten:'Männerstimme'}
+const voiceBank={kerstin:kerstinAudio,thorsten:thorstenAudio}
+if(Object.keys(transcript).every(k=>tibbleAudio[k])){narrators.tibble='Charakterstimme';voiceBank.tibble=tibbleAudio}
 const speeds={slow:0.84,normal:1,fast:1.13}
 const narrator=kid=>Object.hasOwn(narrators,kid.narrator)?kid.narrator:'kerstin'
 const tempo=kid=>Object.hasOwn(speeds,kid.tempo)?kid.tempo:'normal'
 function cancelSpeech(){
- ++playId
- if(player){player.onended=player.onerror=null;player.pause()}
+ hideCaption();++playId
+ if(player){player.onplaying=player.onended=player.onerror=null;player.pause()}
  previewing=false
 }
 function voiceStatus(text){
@@ -24,7 +26,7 @@ function playClip(key,who,speed,after){
  }
  const finish=()=>{
   if(current!==playId)return
-  if(player)player.onended=player.onerror=null
+  hideCaption();if(player)player.onplaying=player.onended=player.onerror=null
   if(previewing){
    previewing=false
    const b=document.querySelector('#sample')
@@ -34,9 +36,10 @@ function playClip(key,who,speed,after){
  }
  previewing=key==='preview'
  try{
-  const clip=(who==='thorsten'?thorstenAudio:kerstinAudio)[key]
+  const clip=voiceBank[who]?.[key]
   if(!clip)throw Error('Ansage fehlt')
   player??=new Audio()
+  player.onplaying=()=>{if(current===playId)showCaption(key)}
   player.onended=finish
   player.onerror=fail
   player.src='data:audio/mpeg;base64,'+clip
@@ -51,6 +54,8 @@ function say(key,after){
 }
 function instruction(k,round){
  // Die Frage wird als ganzer Satz gesprochen. Keine Emoji-Namen oder Lösungen vorlesen.
+ if(k==='speak')return 'speak'+round.voiceIndex
+ if(k==='shoes')return 'shoe'+round.used.length
  if(quiz[k]){
   const index=quiz[k].slice(1).findIndex(row=>row.split('|')[0]===round.cue)
   return k+index
@@ -65,7 +70,7 @@ function instruction(k,round){
 }
 function hintClip(){
  if(id==='count'&&g.tapped===g.answer[0])return 'tip_last'
- return ['count','robot','word','numbers','trace','paint','shop','plus','minus','music'].includes(id)?'tip_'+id:'retry'
+ return ['money','count','robot','word','numbers','trace','paint','shop','plus','minus','music'].includes(id)?'tip_'+id:'retry'
 }
 function praiseClip(fresh){
  if(fresh)return 'sticker'
@@ -74,7 +79,7 @@ function praiseClip(fresh){
 function voiceOptions(kid,adult=false){
  const v=narrator(kid)
  const faces=Object.entries(narrators).map(([key,name],i)=>
-  '<button type="button" class="speaker" data-speaker="'+key+'" aria-pressed="'+(key===v)+'" onclick="selectSpeaker(this)">'+childPic(i)+'<strong>'+name+'</strong><span>'+(i?'Thorsten':'Kerstin')+'</span></button>'
+  '<button type="button" class="speaker" data-speaker="'+key+'" aria-pressed="'+(key===v)+'" onclick="selectSpeaker(this)">'+childPic(i)+'<strong>'+name+'</strong><span>'+(['Kerstin','Thorsten','Tibble Tink'][i])+'</span></button>'
  ).join('')
  return '<section id="voicePanel" data-adult="'+adult+'"><h3>Wer liest vor?</h3><div class="speakers">'+faces+'</div>'+
  '<label>Tempo<select id="tempo" onchange="changeTempo()">'+Object.keys(speeds).map((key,i)=>'<option value="'+key+'" '+(key===tempo(kid)?'selected':'')+'>'+['Langsam','Normal','Schneller'][i]+'</option>').join('')+'</select></label>'+

@@ -1,8 +1,8 @@
 // Welt, Figur, Farbe und Themen mit Spieltyp
 const worlds=[
-['Zahlenland','🐰','#ff8956',['🐣 Enten zählen','count'],['➕ Plus rechnen','plus'],['➖ Minus rechnen','minus'],['🔢 Zahlenreihe','numbers'],['🔺 Formen','shape'],['🕓 Die Uhr','clock'],['🪙 Am Kiosk','money'],['🐘 Grössen','large']],
-['Buchstabenwald','🦉','#51c877',['🔤 Anlaut','letter'],['✏️ Nachfahren','trace'],['📖 Wörter bauen','word'],['🍎 Lesen','read'],['👏 Silben','syllable'],['🐭 Reime','rhyme']],
-['Alltagsdorf','🐶','#f4bb37',['🦷 Morgenrituale','routine'],['🧤 Anziehen','dress'],['🍽️ Tisch decken','table'],['🛒 Einkaufsliste','shop'],['🧸 Aufräumen','sort'],['🚦 Im Verkehr','traffic']],
+['Zahlenland','🐰','#ff8956',['🐣 Enten zählen','count'],['➕ Plus rechnen','plus'],['➖ Minus rechnen','minus'],['🔢 Zahlenreihe','numbers'],['🔺 Formen','shape'],['🔷 Schatten','shadow'],['🕓 Die Uhr','clock'],['🪙 Am Kiosk','money'],['🐘 Grössen','large']],
+['Buchstabenwald','🦉','#51c877',['🔤 Anlaut','letter'],['✏️ Nachfahren','trace'],['📖 Wörter bauen','word'],['🍎 Lesen','read'],['👏 Silben','syllable'],['🐭 Reime','rhyme'],['💬 Nachsprechen','speak']],
+['Alltagsdorf','🐶','#f4bb37',['🦷 Morgenrituale','routine'],['🧤 Anziehen','dress'],['👟 Schuhe binden','shoes'],['🍽️ Tisch decken','table'],['🛒 Einkaufsliste','shop'],['🧸 Aufräumen','sort'],['🚦 Im Verkehr','traffic']],
 ['Entdeckerwald','🦋','#19ba9c',['🐾 Tierspuren','animal'],['🌱 Pflanzen','plant'],['🌦️ Wetter & Jahreszeiten','weather'],['🌙 Weltall','space'],['♻️ Umwelt','nature']],
 ['Kreativinsel','🦜','#f678a4',['🎨 Farben','color'],['🖍️ Malstudio','paint'],['🎹 Melodien','music'],['🟡 Perlenketten','pattern']],
 ['Rätselberg','🐼','#a78af1',['🧠 Memory','memory'],['🔍 Anders als die anderen','odd'],['🧩 Bilderpuzzle','puzzle'],['💎 Muster','pattern'],['💡 Was passt zusammen?','logic']],
@@ -61,6 +61,9 @@ function generate(id,l){
  if(baskets[id]){let [title,yes,no]=baskets[id],a=mix(yes.split(' ')).slice(0,n);return order(title,id==='shop'?a.join(' '):'🧺'+' × '+n,a,[...a,...mix(no.split(' ')).slice(0,l+1)],true)}
  let x=rand(max),y=rand(x),[pic,parts]=pick(words.slice(0,[5,8,12][l])).split(' '),word=parts.replaceAll('-',''),symbols=mix(['🍒','🍏','🍋','🍇','🥝','🍑'])
  switch(id){
+ case 'speak':return {...choice('Hör zu und sprich mir nach',word,pic,words.map(w=>w.split(' ')[0]).filter(x=>x!==pic)),voiceIndex:words.findIndex(w=>w.startsWith(pic+' '))}
+ case 'shadow':{const figures=mix(['Kreis','Dreieck','Quadrat','Stern']);return choice('Welche Form passt in den Umriss?',figures[0],figures[0],figures.slice(1))}
+ case 'shoes':return order('Binde eine Schleife', 'Schritt für Schritt', ['shoe0','shoe1','shoe2','shoe3'])
  case 'count':return num('Wie viele Enten sind hier?',x,x)
  case 'plus':{let a=rand(max-1),b=rand(max-a);return {...num('Wie viele Äpfel sind es zusammen?',a+' + '+b,a+b),a,b}}
  case 'minus':return {...num('Wie viele Äpfel bleiben?',x+' − '+y,x-y),a:x,b:y}

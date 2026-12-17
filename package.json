@@ -1,0 +1,11 @@
+{
+  "name": "lernland-blj",
+  "version": "7.0.0",
+  "private": true,
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "start": "node server.cjs",
+    "build": "node build.cjs",
+    "test": "node build.cjs --check && node --test core.test.cjs"
+  }
+}

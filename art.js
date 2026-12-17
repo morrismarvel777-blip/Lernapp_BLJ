@@ -52,51 +52,17 @@ function definitions(){
  definition('mushroom',box(-8,-29,16,32,'#fff0c6',7)+shape('M-27-19C-24-57 22-56 27-19Q6-10-27-19','#ed543d')+dot(-1,-36,6,'#fffce8')+dot(-16,-26,4,'#fffce8')+dot(12,-26,4,'#fffce8'))+
  definition('star',starPic)+definition('book',bookPic)+definition('hut',hutPic)+definition('duck',duckPic)+'</defs></svg>'
 }
-function landscape(){
- seed=31337
- let content=box(0,0,1600,610,'url(#sky)')+oval(1284,202,115,114,'#fff9bc5c')+dot(1284,202,86,'#fff7b2')+
- use('whitecloud',182,208,1.37)+use('whitecloud',457,256,.62)+use('whitecloud',1435,261,1.45)+use('whitecloud',1025,188,.48)+
- shape('M0 475L0 329L134 207L307 353L438 254L564 367L622 342L842 436L1044 282L1131 336L1381 147L1600 380V578H0','#a0dadd')+
- shape('M0 536V364L167 272L216 316L372 182L551 362L633 291L868 491L1102 344L1160 356L1327 216L1417 311L1460 283L1600 409V576Z','#65b1c2')+
- shape('M208 437L372 182L344 301L370 291L282 412ZM633 291L640 355L719 440L532 434ZM1327 216L1320 291L1347 304L1175 439H1044Z','#8dcdd1')+
- shape('M256 281L372 182L492 303L430 273L438 302L393 257L380 284L360 247L316 296L325 259Z M576 338L633 291L697 346L649 325L644 340L631 319L612 338L611 323Z M1224 303L1327 216L1406 301L1358 282L1357 301L1323 266L1308 286L1306 267L1278 292L1280 276Z','#fffef5')+
- shape('M0 300Q237 312 371 402Q595 374 819 480Q1149 388 1263 382Q1408 296 1600 326V553H0','#42a48e')+
- scatter(100,(i,a,b)=>use('spruce',i*17,461-120*Math.cos(i/15)+b*26,.16+a*.3))+
- shape('M0 349Q393 388 756 481Q1288 352 1600 390V571H0','url(#hill)')+
- box(0,486,1600,160,'url(#water)')+
- scatter(66,(i,a,b,c)=>box(a*1600,489+b*106,7+c*69,2+b*3,'#f6ffdd88',3))+
- shape('M0 368Q246 402 552 508L0 535ZM1600 395Q1272 424 903 501L1600 545Z','#91ce58')+
- scatter(56,(i,a,b,c)=>use('pine',i%2?1600-a*558:a*435,486-69*(1-a)+b*23,.14+c*.27))+
- use('chalet',1214,463,.58)+use('chalet',1290,459,.86)+use('chalet',1361,448,.62)+use('pine',1417,464,.64)+
- group(1028,534,.9,shape('M-23-1H29L18 10H-11Z','#995532')+line('M0-56V0','#7c5647',3)+shape('M-4-56L-34-6H-4Z',milk)+shape('M4-43V-6H26Z','#fc6849'))+
- line('M-20 52Q145 144 436 255','#325c62',3)+group(436,255,1,line('M-22 90L0 0L22 90M-13 50L13 69M13 50L-13 69M-17 78L17 78M-11 44H11M-19 0H19','#3c7984',5)+box(-23,-6,46,8,'#2a6473',3))+
- '<g class="gondola">'+group(218,167,.97,line('M-12-4L12 7M0 0V27','#333e46',6)+box(-41,20,82,69,'#a3392a',22)+box(-41,18,82,65,'#f7533c',19)+box(-37,28,74,34,'#722e2b',7)+repeat(3,i=>box(-34+24*i,30,20,28,'#96e0ef',4)+shape('M'+(-34+24*i)+' 52l15-22h4l-19 28Z','#ffffff75'))+line('M0 67V79M-6 73H6','white',4))+'</g>'+
- repeat(5,i=>group(1074+i*37,247+Math.sin(i*1.6)*18,.76+i%2*.4,line('M-11-4Q-5-6 0 1Q3-6 11-6','#376375',2.3),-18+i*5))+
- shape('M0 475Q310 594 700 567Q1192 613 1600 448V950H0','url(#turf)')+
- shape('M974 570C1110 599 853 625 636 687Q543 744 771 900H1271C877 722 761 704 958 628Q1060 591 974 570','#f6d695')+
- scatter(246,(i,a,b,c)=>oval(1600*a,594+b*330,2+c*11,2+b*1.7,i%3?'#ffffa952':'#669f3026'))+
- scatter(80,(i,a,b,c)=>use('grass',a*1600,588+b*330,b*.58+.13,c*30-15))+
- scatter(108,(i,a,b,c)=>use(i%3?'daisy':'buttercup',1600*a,574+b*320,.1+b*c*.73))+
- use('pine',313,553,1.13)+use('spruce',390,563,.77)+use('pine',147,551,1.91)+use('fir',-4,629,2.95)+use('fir',1396,547,1.35)+use('pine',1500,547,2.03)+use('fir',1592,565,2.55)+
- group(0,0,1,fence())+'<g transform="translate(1600) scale(-1 1)">'+fence()+'</g>'+
- [0,1].map(side=>'<g transform="translate('+(side?1600:0)+') scale('+(side?-1:1)+' 1)">'+
- scatter(31,(i,a,b,c)=>{let x=i*18-40,y=683+x*.61+b*65;return dot(x,y,49+c*49,i%2?'#3a9851':'#318455')+oval(x-6,y-52,21,11,'#72bf4c')})+
- scatter(71,(i,a,b,c)=>{let x=i*7-57,y=646+x*.58+b*190;return group(x,y,.41+c*.86,shape('M0 3Q-40-26-11-81Q15-45 0 3',i%3?i%2?'#277c4d':'#63b538':'#115e4e'),-68+a*137)})+
- scatter(18,(i,a,b,c)=>{let x=a*374;return use(i%3?'daisy':'buttercup',x,641+x*.6+b*100,.45+c*1.02)})+
- use('mushroom',132,786,2.1,-13)+use('mushroom',172,802,1.35,18)+'</g>').join('')+
- '<g class="flutter">'+use('fly',499,487,1.05,-10)+'</g>'
- return '<svg viewBox="0 0 1600 900" preserveAspectRatio="none" class="valley" aria-hidden="true">'+content+'</svg>'
-}
 function fence(){
  return group(5,517,1,box(-10,21,386,18,'#bc7139',6)+box(-10,17,386,7,'#ffe7a4',4)+box(-10,55,385,16,'#ab6335',5)+box(-10,52,385,5,'#ffdb85',4)+repeat(4,i=>group(67+i*92,0,1,box(-13,0,26,91,'#a35c33',4)+box(-14,-2,21,90,'#e89947',4)+box(-14,-2,21,6,'#ffda82',3)+dot(-4,26,3,'#8d542c')+dot(-4,58,3,'#8d542c'),-9)),11)
 }
 function logo(){
  const letters=[...'Lernland'].map((ch,i)=>`<text x="${[45,132,210,286,350,421,517,617][i]}" y="${132+[16,2,-7,-14,-16,-9,-1,11][i]}" transform="rotate(${[-11,-7,-6,-2,1,4,7,11][i]} ${[45,132,210,286,350,421,517,617][i]} 86)" fill="${i<4?'#fffbea':'#ffda38'}">${ch}</text>`).join('')
- return svg(`<g font-size="148" font-weight="700" text-anchor="middle">${[26,24,13,5].map((w,i)=>'<g stroke="'+['#214c50','#214c50','#328483','#286465'][i]+'" stroke-width="'+w+'" stroke-linejoin="round" transform="translate(0 '+[10,0,6,0]+')">'+letters+'</g>').join('')}${letters}</g>`+
+ return svg(`<g font-size="148" font-weight="700" text-anchor="middle">${[26,24,13,5].map((w,i)=>'<g stroke="'+['#214c50','#214c50','#328483','#286465'][i]+'" stroke-width="'+w+'" stroke-linejoin="round" transform="translate(0 '+[10,0,6,0][i]+')">'+letters+'</g>').join('')}${letters}</g>`+
  group(200,30,1,shape('M0 0Q-33 0-34-25Q-4-30 0 0M3-1Q-5-32 28-31Q31-10 3-1','#8dcf3e',ink,6),-8)+
  group(-34,40,.41,starPic,-13)+group(675,85,.38,starPic,14)+line('M640 31l5-18M663 45l16-12',milk,8),'-36 -16 756 212','brand')
 }
 function companion(kind=0,hat='',mood=false){
+ if(!hat&&!mood)return artFile('friend-'+kind,'friend')
  const [fur,dark,shade]=[['url(#orange)','#993a1e','#c94518'],['#9aa4ba','#4b4057','#616880'],['#cf854a','#6c3522','#994225'],['#fff8e3','#302934','#3d3735'],['#8ec946','#236452','#4b983c']][kind]
  const sides=fn=>fn(0)+'<g transform="translate(400) scale(-1 1)">'+fn(1)+'</g>'
  const edge='#693824'
@@ -134,37 +100,11 @@ function badge(i){
  return details[i]
 }
 function botPic(){return box(3,44,94,23,'#fb7846',8)+line('M50 26V10',ink,5)+dot(50,10,9,'#ff6a38')+box(10,22,80,65,'#9addd2',15)+box(18,31,64,35,ink,12)+dot(35,48,7,'#fff77b')+dot(65,48,7,'#fff77b')+line('M41 76H59',ink,5)}
-function landmark(i){
- const worldArt=[
- use('chalet',82,96,.62)+use('pine',29,110,.53)+group(89,19,.97,badge(0),6),
- use('pine',45,103,.63)+use('spruce',142,102,.54)+group(48,42,.78,bookPic)+group(75,18,.54,shape('M9 91L44 13H54L90 91M24 66H74','none','#cb4d2d',23)+line('M9 91L44 13H54L90 91M24 66H74','#ffde56',16)),
- use('chalet',47,96,.64)+use('chalet',104,84,.91)+use('pine',157,107,.44),
- use('spruce',107,97,.59)+use('pine',62,102,.67)+use('mushroom',115,117,1.25)+use('mushroom',146,119,.72,9)+use('fly',127,41,.88),
- group(46,30,.91,badge(4))+group(151,11,1,box(-8,30,16,80,'#c25c28',7)+box(-8,26,16,23,milk,3)+shape('M-10 27Q-17 20 0-1Q14 9 10 27Z','#ed5740'),25)+use('daisy',40,98,.72),
- shape('M11 108L71 6L96 55L124 19L178 108Z','#7d74a5')+shape('M41 57L71 6L96 55L71 40L62 54L59 46ZM101 50L124 19L145 53L126 43L120 51L117 44Z',milk)+group(67,59,.69,badge(5),-6),
- line('M22 106V36H138V106',milk,11)+repeat(4,k=>line('M'+(37+29*k)+' 36v69M22 '+(46+k*16)+'h116','#fffdf7',2))+group(83,43,.85,badge(6)),
- group(27,21,.93,badge(7))+group(113,49,.7,shape('M3 39C-8-8 100-8 92 39L60 80H35Z','#f65738')+shape('M35 80Q4 1 49 6Q84 9 59 80Z',milk)+box(34,83,25,18,'#a05337',4)),
- group(67,85,.86,cottage('#528e9b','#ffe59d'))+group(87,39,.88,botPic()),
- use('chalet',50,94,.7)+use('chalet',136,91,.72)+group(58,1,.68,badge(9),-12)
- ]
- return svg(oval(91,111,89,16,'#47834566')+oval(91,103,89,18,'#e3ed79')+worldArt[i]+use('grass',38,115,.46)+use('daisy',152,111,.42),'0 -8 186 144','place')
-}
+function landmark(i){return artFile('place-'+i,'place')}
 const routes=[[13,22],[37,19],[62,24],[87,19],[79,50],[51,47],[22,50],[12,79],[43,78],[76,80]]
 function mapArt(mobile){
  let pts=mobile?routes.map((_,i)=>[[26,74,74,26][i%4],11+19*Math.floor(i/2)+(i%2?2:0)]):routes
- let w=mobile?500:1280,h=mobile?1270:750
- seed=270
- let nodes=pts.map(([x,y])=>[x*w/100,y*h/100+19])
- let path='M'+nodes[0].join(' ')+nodes.slice(1).map(([x,y],i)=>{let [a,b]=nodes[i];return Math.abs(x-a)<150?`Q${x+(x>w/2?98:-98)} ${(b+y)/2} ${x} ${y}`:`Q${(a+x)/2} ${(b+y)/2+(i%2?47:-48)} ${x} ${y}`}).join('')
- const rim=(band,c)=>line(path,c,band)+nodes.map(([x,y])=>oval(x,y,mobile?111:147,mobile?95:113,c)).join('')
- let coast=rim(mobile?126:171,'#f7db91')
- let view=scatter(100,(i,a,b,c)=>group(a*w,b*h,.5+c,line('M-12 0Q-6 5 0 0Q5 5 12 0','#c4f5e5',3)))+
- group(0,9,1,coast.replaceAll('#f7db91','#54bdd1'))+group(0,5,1,coast.replaceAll('#f7db91','#e2a558'))+coast+
- group(0,-4,1,rim(mobile?101:146,'#b1d965'))+
- line(path,milk,17)+`<path d="${path}" stroke="#ba834d" stroke-width="5" fill="none" stroke-dasharray="5 14" stroke-linecap="round"/>`+
- nodes.map(([x,y],i)=>group(x,y,1,scatter(8,(j,a,b,c)=>use(j%3?'grass':'daisy',(a-.5)*180,(b-.5)*150,.2+c*.22))+use(i%2?'pine':'spruce',i%2?77:-78,-22,.31+i%3*.05))).join('')+
- (mobile?'':oval(1171,412,52,16,'#f8dba3')+oval(1171,406,49,15,'#9acc52')+oval(65,364,54,17,'#f8dba3')+oval(65,358,49,16,'#a9ce5e')+use('spruce',1150,404,.46)+use('pine',1190,418,.66)+use('pine',86,359,.43)+use('fir',48,365,.6)+use('spruce',780,628,.48)+group(1204,605,.92,shape('M-29 0H34L24 13H-13Z','#954d28')+line('M0-59V0',ink,3)+shape('M-4-56L-34-6H-4Z',milk)+shape('M4-43V-6H26Z','#fc6849')))
- return svg(view+'<g class="hiker"></g>','0 0 '+w+' '+h,'chart')+pts.map(([x,y],i)=>p.disabled.includes(i)?'':`<div class="pin" style="left:${x}%;top:${y}%">${btn(landmark(i)+'<span>'+worlds[i][0]+(stamp(i)?star():'')+'</span>','topics('+i+')','destination')}</div>`).join('')
+ return artFile(mobile?'islands-small':'islands','chart')+pts.map(([x,y],i)=>p.disabled.includes(i)?'':`<div class="pin" style="left:${x}%;top:${y}%">${btn(landmark(i)+'<span>'+worlds[i][0]+(stamp(i)?star():'')+'</span>','topics('+i+')','destination')}</div>`).join('')
 }
 
 // Kleine Gegenstände des Alltags, als eigene Bildzeichen für die Spielauswahl
