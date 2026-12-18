@@ -37,6 +37,7 @@ function syncReader(){
 }
 function askFriend(){
  if(g.done)return
+ if(id==='robot')forestHint()
  if(!p.voice||narrator(p)!=='fips')return listen()
  say(friendTip(id,g))
 }
@@ -54,13 +55,7 @@ function makeRound(k,l,bonus=false,size){
  for(let j=0;j<12;j++){
   round=generate(k,l,bonus,size)
   if(k==='numbers')round.cue=''
-  if(k==='robot'){
-   round.title='Hilf dem Roboter zum Stern!'
-   let s=round.size
-   round.blocks=l===0?[]:mix(Array.from({length:s*(s-1)},(_,i)=>i+1).filter(t=>t%s!==0)).slice(0,l*2)
-   round.trail=[0]
-  }
-  tag=k==='memory'?JSON.stringify(round.items):JSON.stringify([round.cue,round.answer,round.letter,round.goal])
+  tag=round.routeId||round.variant||(k==='memory'?JSON.stringify(round.items):JSON.stringify([round.cue,round.answer,round.letter,round.goal]))
   if(tag!==prev)break
  }
  round.tag=tag;return round
@@ -89,7 +84,7 @@ function handleDrag(node,target,doDrop){
   if(!ghost){clear();return}
   const r=target.getBoundingClientRect(),within=e.clientX>=r.left-12&&e.clientX<=r.right+12&&e.clientY>=r.top-12&&e.clientY<=r.bottom+12
   const prevent=e=>{e.preventDefault();e.stopImmediatePropagation()};node.addEventListener('click',prevent,{once:true,capture:true});setTimeout(()=>node.removeEventListener('click',prevent,true),400)
-  clear();if(within)doDrop()
+  clear();if(within)doDrop(e)
  }
 }
 function pond(){
@@ -121,7 +116,6 @@ function cueArt(){
  if(id==='large'||id==='odd')return ''
  if(id==='music')return '<div class="notes">'+g.answer.map(v=>'<i style="background:'+musicColors[g.items.indexOf(v)]+'"></i>').join('')+btn(icon('M7 4l13 8-13 8z'),'melody()','round','Anhören')+'</div>'
  if(!cue)return ''
- if(id==='shop')return '<div class="cue shopping">'+cue.split(' ').map(x=>'<span>'+token(x)+'</span>').join('')+'</div>'
  if(id==='word'||id==='read'||id==='letter'||id==='syllable'){let [pic,word]=cue.split(' ');return '<div class="cue largePic">'+token(pic)+(word||'')+'</div>'}
  return '<div class="cue">'+cue+'</div>'
 }
@@ -134,6 +128,7 @@ function choiceArt(x,i){
  return flags[x]||token(x)
 }
 function renderChoices(){
+ if(activityBoard(id,g))return drawActivity()
  $('#board').innerHTML=cueArt()+'<div id="slots" class="'+(isMulti()?'tray':'')+'"></div><div class="options '+id+'">'+g.items.map((x,i)=>{const speak=speakerFor(optionClips[x],x);const choice=btn(choiceArt(x,i),'answer('+i+')','option',id==='music'?'Ton '+(i+1):id==='shadow'?x:id==='shoes'?['Knoten','Zwei Schlaufen','Schlaufen kreuzen','Fertige Schleife'][+x.at(-1)]:typeof x==='string'&&token(x)!==x?x:'');return speak?'<div class="readPair">'+choice+speak+'</div>':choice}).join('')+'</div>'
  if(isMulti()){
   fillTray()
@@ -158,42 +153,28 @@ function answer(i){
  if(b.disabled)return
  if(id==='music')tone(300*1.122**i,.34)
  if(g.any?!g.answer.includes(x):x!==g.answer[g.used.length])return retry(b)
- if(id!=='music'){b.disabled=true;g.selected.push(i)}
+ if(id!=='music'&&!g.repeatable){b.disabled=true;g.selected.push(i)}
  g.used.push(x)
- if(isMulti())fillTray()
- if(id==='shop')document.querySelectorAll('.shopping span')[g.answer.indexOf(x)]?.classList.add('picked')
+ if(activityBoard(id,g))updateActivity()
+ else if(isMulti())fillTray()
+ if(id==='odd'&&g.variant)b.classList.add('oddFound')
  if(g.used.length===g.answer.length)return win()
+ if(id==='build'&&optionClips[x])say(optionClips[x])
  if(id==='shoes'){$('#shoeTip').textContent=transcript['shoe'+g.used.length];if(p.voice)listen()}
  $('#hint').textContent=''
  if(id!=='music')tone(490*1.08**g.used.length)
 }
-function drawRobot(){
- let s=g.size
- $('#board').innerHTML='<div class="robot" style="--cols:'+s+'">'+repeat(s*s,i=>'<span class="'+(g.trail.includes(i)?'road':'')+'">'+(i===g.pos?svg(botPic()):i===g.goal?star():g.blocks.includes(i)?svg(use('pine',50,88,.54)):'')+'</span>')+'</div>'+['Links','Oben','Unten','Rechts'].map((x,i)=>btn(back,'moveBot('+[-1,-s,s,1][i]+')','directionKey k'+i,x)).join('')
-}
-function moveBot(d){
- if(g.done)return
- let t=g.pos+d,s=g.size
- if(t<0||t>=s*s||Math.abs(t%s-g.pos%s)>1||g.blocks.includes(t))return retry()
- g.pos=t;g.trail.push(t);$('#hint').textContent='';drawRobot();tone(480+t*9)
- if(t===g.goal)win()
-}
-window.addEventListener('keydown',e=>{
- if(screen!=='game'||id!=='robot'||modal.open||g.done)return
- const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-g.size,ArrowDown:g.size}[e.key]
- if(d){e.preventDefault();moveBot(d)}
-})
 function retry(b){
  if(g.done)return
  const out=learning.mistake(g)
  $('#lives').outerHTML=lives()
  if(out)return endRound()
- const tip={ice:'Vergleiche die Kugeln mit dem Zettel. Beginne links.',feed:'Welches Futter passt zu diesem Tier?',band:'Spiele die markierte Zahl nach.',money:'Das ist zu viel. Nimm eine kleinere Münze.',count:g.tapped===g.answer[0]?'Welche Zahl hast du zuletzt gezählt?':'Tippe jede gelbe Ente einmal an.',robot:'Hier geht es nicht weiter. Nimm einen anderen Weg.',word:'Welcher Buchstabe kommt als Nächstes?',numbers:'Suche die kleinste übrige Zahl.',paint:'Dein Bild hat noch Platz für ein paar Striche.',trace:'Male noch etwas über die grauen Stellen.',shop:'Schau noch einmal auf den Zettel.',plus:'Zähle beide Mengen zusammen.',minus:'Zähle von der ersten Zahl rückwärts.',music:'Hör dir die Töne noch einmal an.'}[id]||'Schau noch einmal genau hin.'
+ const tip={build:'Schau auf den Bauplan. Welches Teil kommt als Nächstes?',launch:'Zähle von der angezeigten Zahl rückwärts.',pattern:'Vergleiche die Bilder von links nach rechts.',odd:'Schau auch auf die kleinen Einzelheiten.',ice:'Vergleiche die Kugeln mit dem Zettel. Beginne links.',feed:'Welches Futter passt zu diesem Tier?',band:'Spiele die markierte Zahl nach.',money:'Das ist zu viel. Nimm eine kleinere Münze.',count:g.tapped===g.answer[0]?'Welche Zahl hast du zuletzt gezählt?':'Tippe jede gelbe Ente einmal an.',robot:'Hier geht es nicht weiter. Nimm einen anderen Weg.',word:'Welcher Buchstabe kommt als Nächstes?',numbers:'Suche die kleinste übrige Zahl.',paint:'Dein Bild hat noch Platz für ein paar Striche.',trace:'Male noch etwas über die grauen Stellen.',shop:'Schau noch einmal auf den Zettel.',plus:'Zähle beide Mengen zusammen.',minus:'Zähle von der ersten Zahl rückwärts.',music:'Hör dir die Töne noch einmal an.'}[id]||'Schau noch einmal genau hin.'
  $('#hint').textContent=tip
- if(b)b.animate([{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'},{transform:'none'}],250)
+ if(b&&!reduced())b.animate?.([{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'},{transform:'none'}],250)
  if(g.tries>=2&&g.answer){
-  let idx=g.items.findIndex((v,i)=>v===g.answer[g.used.length]&&!document.querySelectorAll('.option')[i]?.disabled)
-  if(idx>=0)document.querySelectorAll('.option')[idx]?.animate([{outline:'5px solid #fac534'},{outline:'0 solid transparent'}],1600)
+  let idx=g.items.findIndex((v,i)=>(g.any?g.answer.includes(v):v===g.answer[g.used.length])&&!document.querySelectorAll('.option')[i]?.disabled)
+  if(idx>=0&&!reduced())document.querySelectorAll('.option')[idx]?.animate?.([{outline:'5px solid #fac534'},{outline:'0 solid transparent'}],1600)
  }
  tone(285);say(narrator(p)==='fips'&&!['money','robot'].includes(id)?friendTip(id,g):hintClip())
 }
@@ -206,24 +187,26 @@ function win(){
  learning.complete(p,roundKey(),g,true)
  save();header();[523,659,784,1046].forEach((f,i)=>tone(f,.33,i*.11))
  const fresh=!had&&stamp(world),next=worlds[world].slice(3).find(([,k])=>!p.stats[world+'-'+k]?.wins)
- const title=fresh?'Dein neues Bild!':id==='memory'?'Alle Paare gefunden!':id==='paint'?'Dein Bild hängt im Baumhaus!':id==='money'?'Genau bezahlt!':id==='plus'||id==='minus'?g.cue+' = '+g.answer[0]:id==='count'?(g.answer[0]===1?'Eine Ente!':g.answer[0]+' Enten!'):id==='word'?g.answer.join('')+'!':id==='robot'?'Ziel erreicht!':id==='shop'?'Alles eingepackt!':pick(['Geschafft!','Gut gemacht, '+p.name+'!','Das sitzt!'])
+ const title=fresh?'Dein neues Bild!':id==='build'?'Dein Roboter ist bereit!':id==='launch'?'Ab ins All!':id==='puzzle'?'Das Bild ist komplett!':id==='memory'?'Alle Paare gefunden!':id==='paint'?'Dein Bild hängt im Baumhaus!':id==='money'?'Genau bezahlt!':id==='plus'||id==='minus'?g.cue+' = '+g.answer[0]:id==='count'?(g.answer[0]===1?'Eine Ente!':g.answer[0]+' Enten!'):id==='word'?g.answer.join('')+'!':id==='robot'?'Ziel erreicht!':id==='shop'?'Alles eingepackt!':pick(['Geschafft!','Gut gemacht, '+p.name+'!','Das sitzt!'])
  say(g.miss?'retrywin':praiseClip(fresh))
  $('#hint').textContent=''
  $('#board').inert=true
  let message='<div class="won"><div class="prize">'+(fresh?landmark(world):star())+'</div><h2>'+title+'</h2><p>'+(fresh?stamps[world]+' · ':'')+'+1 Stern'+(g.miss?' · ✓ Weiterüben':'')+'</p>'+
- (id==='memory'?pairSummary(best):'')+
+ (id==='memory'?pairSummary(best):id==='robot'?'<p class="pairResult">'+g.steps+' Schritte bis zum Stern</p>':'')+
  learning.medals(p).filter((m,i)=>m.won&&!prior[i].won).map(m=>btn(medalPic(m)+'<span>'+m.name+'!</span>','progress()','medalNotice')).join('')+
  (prize&&learning.unlocked(p,prize)?prizeNotice(prize):'')+
  (g.bonusMode?'':taskDots(world))+
  '<div>'+btn('Noch mal','nextRound()')+(g.bonusMode?btn('Baumhaus','room()','primary'):fresh?btn('Zum Album','album()','primary'):next?btn('Weiter '+arrow,"play('"+next[1]+"')",'primary','Weiter zu '+next[0].slice(next[0].indexOf(' ')+1)):btn('Zur Karte','mapView()','primary'))+'</div></div>'
  main.querySelector('article').insertAdjacentHTML('beforeend',message)
- if(id==='memory'&&!reduced()){
+ const reveal={memory:570,robot:580,launch:1150,build:850,puzzle:800,odd:500,pattern:520,numbers:520,shop:550,money:540}[id]
+ if(reveal&&!reduced()){
+  $('#board').classList.add('solved')
   const won=$('.won')
   won.inert=true
   setTimeout(()=>{
    if(!won.isConnected)return
    won.inert=false;flyStar()
-  },570)
+  },reveal)
  }else flyStar()
 }
 function play(k,bonusMode=false,pairSize=null){
@@ -237,8 +220,9 @@ function play(k,bonusMode=false,pairSize=null){
  g=learning.start(p,key,()=>({...makeRound(k,l,bonusMode,pairSize),l}),repeating&&!resize)
  g.repeating=repeating;l=g.l
  if(k==='memory')prepareMemory(g)
+ if(k==='robot')prepareForest(g)
  try{
- show('game','<article'+(id==='memory'?' class="pairHouse"':'')+'><div class="guide">'+btn(companion(p.pet,p.hat),'askFriend()','reader','Aufgabe vorlesen')+'<div><small>'+(id==='memory'?(g.bonusMode?'Mein Baumhaus':'Rätselberg'):worlds[world][0]+' · Stufe '+(l+1)+' '+lives())+'</small><h2>'+g.title+'</h2></div>'+btn(icon('M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8M19 5q7 7 0 14'),'listen()','round','Anhören')+'</div><div id="board"></div><div aria-live="polite" id="hint"></div></article>')
+ show('game','<article'+(id==='memory'?' class="pairHouse"':id==='robot'?' class="forestHouse"':'')+'><div class="guide">'+btn(companion(p.pet,p.hat),'askFriend()','reader','Aufgabe vorlesen')+'<div><small>'+(id==='memory'?(g.bonusMode?'Mein Baumhaus':'Rätselberg'):worlds[world][0]+' · Stufe '+(l+1)+' '+lives())+'</small><h2>'+g.title+'</h2></div>'+btn(icon('M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8M19 5q7 7 0 14'),'listen()','round','Anhören')+'</div><div id="board"></div><div aria-live="polite" id="hint"></div></article>')
  syncReader()
  if(p.voice)listen()
  if(id==='memory')return memoryBoard()
@@ -246,7 +230,7 @@ function play(k,bonusMode=false,pairSize=null){
  if(id==='money')return drawShop()
  if(id==='robot')return drawRobot()
  if(['paint','trace'].includes(id))return drawCanvas(!!g.strokes)
- if(id==='puzzle'){g.cols=g.items.length===9?3:2;g.rows=g.items.length/g.cols;if(g.items.every((x,i)=>x===i))g.items.reverse();puzzle();if(g.first!==undefined)document.querySelectorAll('.puzzle button')[g.first].classList.add('selected');return}
+ if(id==='puzzle')return puzzle()
  renderChoices()
  }finally{checkpoint()}
 }
@@ -268,20 +252,4 @@ function countFruit(b){
   if(g.apples===g.b)$('#fruitTip').textContent='Wie viele Äpfel sind noch da?'
  }else b.insertAdjacentHTML('beforeend','<b>'+g.apples+'</b>')
  tone((minus?690:460)+(minus?-14:18)*g.apples);say('n'+g.apples)
-}
-function drawShop(){
- $('#board').innerHTML='<div class="priceTag">'+token(g.product)+'<strong>'+g.cost+' Fr.</strong></div><div class="tray purse"></div><p class="help">Ziehe das Geld ins Feld oder tippe die Münzen an.</p><div class="options money">'+g.items.map((v,i)=>btn(svg(coin(v)),'pay('+i+')','option',v+' Franken')).join('')+'</div>'+btn('Neu legen','resetPurse()')
- document.querySelectorAll('.money .option').forEach((node,i)=>handleDrag(node,$('.purse'),()=>pay(i)))
- refreshPurse()
-}
-function refreshPurse(){
- $('.purse').innerHTML=g.used.map(v=>svg(coin(v))).join('')+'<b>'+g.used.reduce((a,b)=>a+b,0)+' Fr.</b>'
-}
-function resetPurse(){if(g.done)return;g.used=[];$('#hint').textContent='';refreshPurse()}
-function pay(i){
- if(g.done)return
- const value=g.items[i],sum=g.used.reduce((a,b)=>a+b,0)+value
- if(sum>g.cost)return retry()
- $('#hint').textContent='';g.used.push(value);refreshPurse();tone(800+value*42)
- if(sum===g.cost)win()
 }

@@ -6,6 +6,15 @@ Deutschsprachiges Lernspiel für Kinder von 3 bis 8 Jahren. Zehn Welten enthalte
 
 Die Vorschau startet die aktuelle Einzeldatei mit einem Gastprofil und 50 Probesternen. Sie lädt über HTML Preview und GitHub, benötigt eine Internetverbindung und speichert keine Eingaben. Zum Testen der Möbel das Baumhaus öffnen. Auf einem eigenen Webserver genügt die Adresse `/vorschau.html`.
 
+## Neue Aufgaben
+
+[Roboterwald](https://htmlpreview.github.io/?https://github.com/morrismarvel777-blip/Lernapp_BLJ/blob/main/vorschau.html#robot) · [Roboter bauen](https://htmlpreview.github.io/?https://github.com/morrismarvel777-blip/Lernapp_BLJ/blob/main/vorschau.html#build) · [Raketenstart](https://htmlpreview.github.io/?https://github.com/morrismarvel777-blip/Lernapp_BLJ/blob/main/vorschau.html#launch) · [Bilderpuzzle](https://htmlpreview.github.io/?https://github.com/morrismarvel777-blip/Lernapp_BLJ/blob/main/vorschau.html#puzzle) · [Kiosk](https://htmlpreview.github.io/?https://github.com/morrismarvel777-blip/Lernapp_BLJ/blob/main/vorschau.html#money)
+
+- In der Erfinderwerkstatt führen 36 Waldkarten mit jeweils acht Ausrichtungen zum Stern. Jede Strecke enthält einen Umweg und mindestens eine Sackgasse. Die drei Stufen verwenden Raster mit 5 × 5, 6 × 6 und 7 × 7 Feldern. Steuere mit Pfeiltasten, den Tasten im Spiel oder durch Antippen freier Nachbarfelder. Du kannst den Weg auch vom Roboter aus mit dem Finger nachfahren. Ein Tipp zeigt einen sinnvollen nächsten Schritt. Der gebogene Pfeil führt ein Feld zurück.
+- Beim Roboterbau zeigt der Bauplan die passenden Teile. Die Rakete startet nach einem Countdown von 3, 5 oder 8.
+- Am Rätselberg lassen sich Teile von vier Puzzlebildern ziehen und tauschen. Bei den Suchbildern ändern sich Details wie Punkte oder Blütenblätter. Die Muster enthalten auch wiederholte Früchte.
+- Im Zahlenland ordnen Kinder Zahlen mit Lücken. Am Kiosk ist jede Münze nur einmal verfügbar. Durch Antippen einer gelegten Münze lässt sich die Auswahl korrigieren. Im Alltagsdorf werden eingepackte Waren auf dem Zettel abgehakt.
+
 ## Memory
 
 [Bilder-Memory ausprobieren](https://htmlpreview.github.io/?https://github.com/morrismarvel777-blip/Lernapp_BLJ/blob/main/vorschau.html#memory) · [Tier-Memory ausprobieren](https://htmlpreview.github.io/?https://github.com/morrismarvel777-blip/Lernapp_BLJ/blob/main/vorschau.html#tier-memory)

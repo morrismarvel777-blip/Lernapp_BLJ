@@ -82,7 +82,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint(
 function restoreBoard(){
  const buttons=document.querySelectorAll('.option')
  g.selected.forEach(i=>buttons[i].disabled=true)
- if(id==='shop')g.used.forEach(x=>document.querySelectorAll('.shopping span')[g.answer.indexOf(x)]?.classList.add('picked'))
  const counted=document.querySelectorAll('.fruit,.duckling')
  g.counted.forEach((i,n)=>{
   const node=counted[i]

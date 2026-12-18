@@ -41,8 +41,6 @@ function mix(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.ran
 const seq={
 routine:['Was kommt zuerst?',['🪥 Paste auftragen','😁 Putzen','🚰 Bürste spülen','🥛 Bürste abstellen'],['💧 Hände nass machen','🧼 Einseifen','🚿 Abspülen','🧻 Abtrocknen']],
 plant:['Wie wächst die Pflanze?',['🫘 Samen','🌱 Keimling','🌿 Pflanze','🌻 Blüte']],
-build:['Baue von unten nach oben',['🥾 Füsse','🦿 Beine','📻 Bauch','🤖 Kopf']],
-launch:['Starte die Rakete!',['3','2','1','🚀']],
 moves:['Mach mit und tippe der Reihe nach',['👏','🙌','🦶','💃','🤸']]
 }
 const baskets={
@@ -60,9 +58,10 @@ function generate(id,l,bonus=false,size){
  const num=(title,cue,a)=>choice(title,cue,a,Array.from({length:7},(_,i)=>Math.max(0,a-3)+i).filter(x=>x!==a))
  const order=(title,cue,answer,items=answer,any=false)=>({title,cue,answer,items:mix(items),any})
  if(quiz[id]){let [title,...pool]=quiz[id], [cue,a,...rest]=pick(pool).split('|');return choice(title,cue,a,rest)}
- if(seq[id]){let [title,...pool]=seq[id],a=pick(pool).slice(0,n);if(id==='moves')a=mix(a);if(id==='launch')a=pool[0].slice(-n);return order(title,['moves','build'].includes(id)?a.join(' → '):'① → ② → …',a)}
+ if(id==='launch'||id==='build')return workshopTask(id,l)
+ if(seq[id]){let [title,...pool]=seq[id],a=pick(pool).slice(0,n);if(id==='moves')a=mix(a);return order(title,id==='moves'?a.join(' → '):'① → ② → …',a)}
  if(baskets[id]){let [title,yes,no]=baskets[id],a=mix(yes.split(' ')).slice(0,n);return order(title,id==='shop'?a.join(' '):'🧺'+' × '+n,a,[...a,...mix(no.split(' ')).slice(0,l+1)],true)}
- let x=rand(max),y=rand(x),[pic,parts]=pick(words.slice(0,[5,8,12][l])).split(' '),word=parts.replaceAll('-',''),symbols=mix(['🍒','🍏','🍋','🍇','🥝','🍑'])
+ let x=rand(max),y=rand(x),[pic,parts]=pick(words.slice(0,[5,8,12][l])).split(' '),word=parts.replaceAll('-','')
  switch(id){
  case 'speak':return {...choice('Hör zu und sprich mir nach',word,pic,words.map(w=>w.split(' ')[0]).filter(x=>x!==pic)),voiceIndex:words.findIndex(w=>w.startsWith(pic+' '))}
  case 'shadow':{const figures=mix(['Kreis','Dreieck','Quadrat','Stern']);return choice('Welche Form passt in den Umriss?',figures[0],figures[0],figures.slice(1))}
@@ -70,20 +69,20 @@ function generate(id,l,bonus=false,size){
  case 'count':return num('Wie viele Enten sind hier?',x,x)
  case 'plus':{let a=rand(max-1),b=rand(max-a);return {...num('Wie viele Äpfel sind es zusammen?',a+' + '+b,a+b),a,b}}
  case 'minus':return {...num('Wie viele Äpfel bleiben?',x+' − '+y,x-y),a:x,b:y}
- case 'money':{const cost=rand([4,8,15][l])+l;return {title:'Bezahle genau den Preis.',product:pick(['🌷','🍎','🧸','🐥','🐟']),cost,cue:cost+' Franken',items:l?[1,2,5]:[1,2]}}
+ case 'money':return moneyTask(l)
  case 'clock':{let h=rand(12);return choice('Wie spät ist es? Ganze Stunden',String.fromCodePoint(0x1f54f+h),h,Array.from({length:12},(_,i)=>i+1).filter(v=>v!==h))}
  case 'large':return choice('Tippe die grösste Ente an','',n,Array.from({length:n-1},(_,i)=>i+1))
- case 'numbers':return order('Ordne von klein nach gross','',Array.from({length:n+1},(_,i)=>Math.min(x,max-n)+i))
+ case 'numbers':return numberTask(l)
  case 'letter':return choice(l===2?'Womit beginnt das Wort?':'Womit beginnt '+word+'?',pic,word[0],[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(c=>c!==word[0]))
  case 'read':return choice('Welches Wort passt?',pic,word,words.map(w=>w.split(' ')[1].replaceAll('-','')).filter(w=>w!==word))
  case 'word':return order('Baue das Wort',pic+(l<2?' '+word:''),[...word])
  case 'syllable':return num('Klatsche und zähle die Silben',pic+' '+(l===0?parts:word),parts.split('-').length)
- case 'odd':{let [a,b]=pick([['😃','😄'],['🐱','😺'],['🌝','🌚'],['🍊','🍑']]);return order('Was sieht anders aus?','🔍',[b],[b,...Array(n*3-1).fill(a)])}
- case 'pattern':{let a=symbols.slice(0,n);return order('Setze das Muster fort',a.join('')+' '+a[0]+' …',a.slice(1),a)}
+ case 'odd':return oddTask(l)
+ case 'pattern':return patternTask(l)
  
  case 'memory':return dealMemory(l,bonus,size)
- case 'puzzle':return order('Setze das Bild zusammen','🦊',Array.from({length:[4,6,9][l]},(_,i)=>i))
- case 'robot':return {title:'Führe den Roboter zum Stern',size:n+1,pos:0,goal:n*(n+1)+rand(n)}
+ case 'puzzle':return pictureTask(l)
+ case 'robot':return newForest(l)
  case 'music':return {title:'Spiele die Melodie nach',cue:'',items:['🔴','🟠','🟡','🟢','🔵'],answer:Array.from({length:n},()=>pick(['🔴','🟠','🟡','🟢','🔵']))}
  case 'paint':case 'trace':return {title:id==='trace'?'Fahre den Buchstaben nach':'Male dein eigenes Bild',letter:id==='trace'?pick(['ILT','EFH','AMNW'][l]):''}
  }

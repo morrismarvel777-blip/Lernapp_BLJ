@@ -9,6 +9,12 @@ Bisherige Spielstände
 Spielen
 Tippe auf Abenteuer starten und dein Bild. Zum Ausprobieren eignen sich Enten zählen, Nachfahren und Schuhe binden. Der allgemeine Zurück-Pfeil lässt eine offene Runde bestehen. Auf der Karte führt Weiterüben zur Übersicht. Ein Ausrufezeichen steht für eine offene Runde. Ein roter Pfeil bedeutet drei Fehlversuche, ein orangefarbenes Häkchen einen Erfolg mit Hilfe. Bei fehlerfreier Wiederholung verschwindet die Markierung.
 
+Roboterwald
+Gehe in die Erfinderwerkstatt und wähle «Roboter steuern». Finde einen Weg um Bäume und Felsen. Tippe ein freies Nachbarfeld an, drücke die Pfeile oder fahre den Weg vom Roboter aus mit dem Finger nach. Der gebogene Pfeil führt zurück. «Tipp» zeigt dir ein Feld auf dem kürzesten Weg zum Stern. Sackgassen darfst du erforschen, ohne dafür ein Herz zu verlieren.
+
+Mehr zum Ausprobieren
+Baue den Roboter nach dem Plan von unten nach oben. Zähle für den Raketenstart rückwärts. Beim Puzzle kannst du zwei Teile antippen oder ein Teil auf das andere ziehen. Am Kiosk steht jede Münze einmal bereit. Tippe bezahlte Münzen an, wenn du anders wechseln möchtest.
+
 Memory
 Am Rätselberg spielst du mit Bildern, im Baumhaus ab fünf Sternen mit Tieren. Tippe auf zwei Karten. Sind sie gleich, bleiben sie offen. Sonst drehen sie sich wieder um und du kannst weiterspielen. Über die Anzahl der Paare links oben kannst du mit 2, 3, 4, 6 oder 8 Paaren neu beginnen.
 

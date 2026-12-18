@@ -102,7 +102,7 @@ test('Schwierigkeit steigt nach drei Treffern und sinkt nach zwei schwierigen Ru
 function lessons(){
  const context={window:{addEventListener(){}}}
  vm.createContext(context)
- for(const f of ['games','art','playground','memory','studio','kerstin','thorsten','lessons','fips','voice']){
+ for(const f of ['games','art','playground','forest','activities','memory','studio','kerstin','thorsten','lessons','fips','voice']){
   vm.runInContext(fs.readFileSync(f+'.js','utf8'),context,{filename:f+'.js'})
  }
  vm.runInContext('let p={stats:{}},world=0;Object.assign(globalThis,{worlds,words,topicKey,transcript,optionClips,kerstinAudio,thorstenAudio,fipsAudio,fipsText,quiz})',context)
@@ -141,7 +141,7 @@ test('Web-App und Einzeldatei enthalten dieselben Bilder und Tonbibliotheken',()
  }
  assert.ok(!page.includes('<script src='))
  assert.ok(!page.includes('serviceWorker.register'))
- for(const f of ['kerstin.js','thorsten.js','lessons.js','fips.js'])assert.ok(files.includes('./'+f))
+ for(const f of ['kerstin.js','thorsten.js','lessons.js','fips.js','forest.js','activities.js'])assert.ok(files.includes('./'+f))
 })
 
 test('Bleistift reagiert auf den aktiven Finger, Stopp und deaktivierte Klänge',()=>{
@@ -478,4 +478,99 @@ test('Einmal spicken, getrennte Bestwerte und Wiederaufnahme einer älteren Rund
  assert.equal(ctx.recordPairs(kid,{...clean,bonusMode:false}),true)
  assert.equal(ctx.recordPairs(kid,{...clean,used:[]}),false)
  assert.deepEqual({...kid.memoryBest},{'animals-2':2,'pictures-2':3})
+})
+
+function adventureRules(){
+ const ctx={window:{addEventListener(){}}}
+ vm.createContext(ctx)
+ for(const n of ['games','forest','activities'])vm.runInContext(fs.readFileSync(n+'.js','utf8'),ctx)
+ return ctx
+}
+test('Alle 288 Waldwege haben echte Umwege, Sackgassen und einen sicheren Schritt ab jedem freien Feld',()=>{
+ const ctx=adventureRules(),seen=new Set()
+ for(let l=0;l<3;l++)for(let i=0;i<12;i++)for(let turn=0;turn<8;turn++){
+  const g=ctx.forestMap(l,i,turn),n=g.size
+  const distance=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n))
+  const cells=Array.from({length:n*n},(_,i)=>i).filter(i=>!g.blocks.includes(i))
+  const links=x=>cells.filter(y=>distance(x,y)===1)
+  assert.ok(cells.includes(g.pos)&&cells.includes(g.goal))
+  seen.add(JSON.stringify([n,g.pos,g.goal,[...g.blocks].sort((a,b)=>a-b)]))
+  // Unabhängig vom Spiel die Entfernungen rückwärts vom Stern her bestimmen.
+  const queue=[g.goal],cost=new Map([[g.goal,0]])
+  for(const cell of queue)for(const next of links(cell)){
+   if(cost.has(next))continue
+   cost.set(next,cost.get(cell)+1);queue.push(next)
+  }
+  assert.equal(cost.size,cells.length)
+  assert.ok(cost.get(g.pos)>=distance(g.pos,g.goal)+[2,4,6][l],g.routeId)
+  assert.ok(cells.some(x=>x!==g.pos&&x!==g.goal&&links(x).length===1))
+  for(const cell of cells){
+   const path=ctx.pathToStar({...g,pos:cell})
+   assert.equal(path[0],cell)
+   assert.equal(path.at(-1),g.goal)
+   assert.equal(path.length,cost.get(cell)+1)
+   for(let step=1;step<path.length;step++)assert.ok(links(path[step-1]).includes(path[step]))
+  }
+  const route=ctx.pathToStar(g)
+  assert.ok(route.slice(1,-1).some(x=>links(x).length>=3))
+  for(const step of route.slice(1))assert.equal(ctx.walkForest(g,step),step===g.goal?'finish':'move')
+  assert.equal(g.pos,g.goal)
+  assert.equal(g.steps,route.length-1)
+ }
+ assert.equal(seen.size,288)
+})
+test('Wände, diagonale Sprünge und Zeilenwechsel stoppen den Roboter. Umkehren und Fortsetzen funktionieren',()=>{
+ const ctx=adventureRules(),kid=profile()
+ const key='8-robot',task=()=>ctx.forestMap(1,0,0)
+ const round=core.start(kid,key,task)
+ const start=round.pos,next=ctx.pathToStar(round)[1]
+ assert.equal(start,0)
+ assert.equal(ctx.walkForest(round,6),'blocked')
+ for(const t of [-1,5,7,36]){
+  assert.ok(['edge','blocked'].includes(ctx.walkForest(round,t)))
+  assert.equal(round.pos,start);assert.equal(round.steps,0)
+ }
+ assert.equal(ctx.walkForest(round,next),'move')
+ core.snapshot(kid,key,round)
+ const resumed=core.start(kid,key,()=>assert.fail('Überschriebene Strecke'))
+ assert.equal(resumed.pos,next)
+ ctx.walkForest(resumed,start)
+ assert.deepEqual(resumed.trail,[start])
+ assert.equal(resumed.steps,2)
+ assert.equal(ctx.adjacent(6,5,6),false)
+})
+test('Kiosk mit begrenzten Münzen lässt sich immer genau bezahlen',()=>{
+ const ctx=adventureRules()
+ for(let l=0;l<3;l++)for(let i=0;i<150;i++){
+  const g=ctx.moneyTask(l)
+  assert.ok(g.items.includes(1))
+  assert.ok(!g.items.includes(g.cost))
+  const sums=[0]
+  for(const value of g.items)sums.push(...sums.map(x=>x+value))
+  assert.ok(sums.includes(g.cost))
+  assert.ok(ctx.canPay(g.items,g.cost))
+ }
+ const trial={wallet:true,items:[5,2,2,1],cost:6,used:[2],selected:[1]}
+ assert.equal(ctx.walletState(trial).possible,false)
+ trial.used=[];trial.selected=[]
+ assert.equal(ctx.walletState(trial).possible,true)
+})
+test('Werkstatt, Suchbild, Zahlen, Muster und Puzzles haben vollständige Lösungen',()=>{
+ const ctx=adventureRules()
+ for(let l=0;l<3;l++)for(let n=0;n<35;n++){
+  const puzzle=ctx.pictureTask(l),odd=ctx.oddTask(l),numbers=ctx.numberTask(l),fruits=ctx.patternTask(l)
+  assert.deepEqual([...puzzle.items].sort((a,b)=>a-b),[...puzzle.answer])
+  assert.ok(puzzle.items.filter((x,i)=>x!==i).length>2)
+  assert.equal(odd.items.filter(x=>x===odd.answer[0]).length,1)
+  assert.equal(new Set(numbers.answer).size,l+3)
+  assert.deepEqual([...numbers.items].sort((a,b)=>a-b),[...numbers.answer])
+  assert.ok(numbers.items.some((x,i)=>x!==numbers.answer[i]))
+  assert.ok(fruits.answer.every(v=>fruits.items.includes(v)))
+  assert.equal(fruits.repeatable,true)
+  const parts=ctx.workshopTask('build',l),flight=ctx.workshopTask('launch',l)
+  assert.equal(parts.items.length,4+l)
+  assert.ok(parts.answer.every((x,i)=>ctx.partIndex(x)===i&&parts.items.includes(x)))
+  assert.equal(flight.answer.at(-1),'🚀')
+  assert.ok(flight.answer.slice(0,-1).every((x,i)=>Number(x)===flight.answer.length-1-i))
+ }
 })

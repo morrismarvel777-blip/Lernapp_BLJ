@@ -52,7 +52,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#87d7f6
     status.textContent='Das Spiel braucht länger als erwartet.'
     retry.hidden=false
    },16000)
-   const start=['#memory','#tier-memory'].includes(location.hash)?location.hash.slice(1):''
+   const start=['#memory','#tier-memory','#robot','#build','#launch','#puzzle','#odd','#numbers','#pattern','#money','#shop'].includes(location.hash)?location.hash.slice(1):''
    frame.srcdoc=page.replace('<head>','<head><base href="about:srcdoc"><meta name="lernland-gast" content="'+start+'">')
   }catch{
    status.textContent='Das Spiel konnte nicht geladen werden. Prüfe deine Internetverbindung.'

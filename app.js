@@ -69,15 +69,6 @@ function expired(){today();return p.limit&&p.seconds>=60*p.limit}
 function pauseGame(){show('pause','<article><h1>🌙 Zeit für eine Pause</h1><p>Morgen geht es weiter!</p>'+btn('Nach Hause','home()')+'</article>')}
 setInterval(()=>{if(screen==='game'&&!document.hidden&&!modal.open&&!g.done){today();learning.tick(p);if(p.seconds%5===0)save();if(expired()){save();pauseGame()}}},1000)
 window.addEventListener('pagehide',()=>{checkpoint();save()})
-function puzzle(){
- $('#board').innerHTML='<p>Tippe zwei Teile an, um sie zu tauschen.</p><div class="puzzle" style="--cols:'+g.cols+'">'+g.items.map((v,i)=>`<button onclick="swap(${i})" aria-label="Bildteil ${i+1}" style="background-size:${g.cols*100}% ${g.rows*100}%;background-position:${v%g.cols*100/(g.cols-1)}% ${Math.floor(v/g.cols)*100/(g.rows-1)}%"></button>`).join('')+'</div>'
-}
-function swap(i){
- if(g.done)return
- if(g.first===undefined){g.first=i;document.querySelectorAll('.puzzle button')[i].classList.add('selected');return}
- let j=g.first;[g.items[i],g.items[j]]=[g.items[j],g.items[i]];g.first=undefined;puzzle();tone()
- if(g.items.every((x,k)=>x===k))win()
-}
 function drawCanvas(resume=false){
  pencilStop()
  if(!resume)g.strokes=[]
@@ -118,7 +109,11 @@ function startApp(){
  if(!db.auth)setup()
  if(guestPreview){
   const start=document.querySelector('meta[name="lernland-gast"]').content
-  if(start==='memory'||start==='tier-memory'){world=5;play('memory',start==='tier-memory')}
+  if(start==='tier-memory'){world=5;play('memory',true)}
+  else if(start){
+   const w=worlds.findIndex(row=>row.slice(3).some(([,k])=>k===start))
+   if(w>=0){world=w;play(start)}
+  }
   window.parent.postMessage('lernland-bereit','*')
  }
 }
