@@ -12,7 +12,6 @@ function token(x){
  const idx=['🍎','🐟','🏠','🌷','🍅','🐥','🤖','⭐','🍏','🍋','🧸'].indexOf(x)
  return idx<0?x:artFile('card-'+idx)
 }
-const memoryPics=['🍎','🐟','🌷','🐥','🤖','🏠','🐲','🍋']
 const isMulti=()=>g.answer?.length>1||id==='pattern'
 // Das Tier hilft beim aktuellen Schritt, der Lautsprecher wiederholt die Frage.
 function friendTip(k,round){
@@ -50,12 +49,10 @@ function listen(){
   if(g===round&&screen==='game'&&id==='band'&&!g.done&&!g.free&&!g.used.length)demoBand()
   if(g===round&&screen==='game'&&id==='music'&&!g.done&&!g.used.length)melody()})
 }
-function makeRound(k,l){
- let round,tag,prev=p.stats[world+'-'+k]?.prev
+function makeRound(k,l,bonus=false,size){
+ let round,tag,prev=p.stats[world+'-'+k+(bonus?'-bonus':'')]?.prev
  for(let j=0;j<12;j++){
-  round=generate(k,l)
-  
-  if(k==='memory'){let faces=mix(memoryPics).slice(0,l+2);round.items=mix([...faces,...faces])}
+  round=generate(k,l,bonus,size)
   if(k==='numbers')round.cue=''
   if(k==='robot'){
    round.title='Hilf dem Roboter zum Stern!'
@@ -63,7 +60,7 @@ function makeRound(k,l){
    round.blocks=l===0?[]:mix(Array.from({length:s*(s-1)},(_,i)=>i+1).filter(t=>t%s!==0)).slice(0,l*2)
    round.trail=[0]
   }
-  tag=JSON.stringify([round.cue,round.answer,round.letter,round.goal])
+  tag=k==='memory'?JSON.stringify(round.items):JSON.stringify([round.cue,round.answer,round.letter,round.goal])
   if(tag!==prev)break
  }
  round.tag=tag;return round
@@ -131,14 +128,13 @@ function cueArt(){
 const musicColors=['#ed564b','#fc8d2a','#ffcd22','#80c752','#42a1d9']
 function choiceArt(x,i){
  if(id==='shadow')return formArt(x)
- if(id==='memory')return '<span class="reverse">?</span>'
  if(id==='music')return '<span class="chime" style="height:'+(130-i*17)+'px;background:'+musicColors[i]+'"></span>'
  if(id==='large')return '<span style="font-size:'+(x*13+15)+'px">'+svg(duckPic)+'</span>'
  const flags={'🇨🇭':'<i class="ch">+</i>','🇩🇪':'<i class="de"></i>','🇫🇷':'<i class="fr"></i>','🇮🇹':'<i class="it"></i>'}
  return flags[x]||token(x)
 }
 function renderChoices(){
- $('#board').innerHTML=cueArt()+'<div id="slots" class="'+(isMulti()?'tray':'')+'"></div><div class="options '+id+'">'+g.items.map((x,i)=>{const speak=speakerFor(optionClips[x],x);const choice=btn(choiceArt(x,i),'answer('+i+')','option',id==='memory'?'Karte '+(i+1):id==='music'?'Ton '+(i+1):id==='shadow'?x:id==='shoes'?['Knoten','Zwei Schlaufen','Schlaufen kreuzen','Fertige Schleife'][+x.at(-1)]:typeof x==='string'&&token(x)!==x?x:'');return speak?'<div class="readPair">'+choice+speak+'</div>':choice}).join('')+'</div>'
+ $('#board').innerHTML=cueArt()+'<div id="slots" class="'+(isMulti()?'tray':'')+'"></div><div class="options '+id+'">'+g.items.map((x,i)=>{const speak=speakerFor(optionClips[x],x);const choice=btn(choiceArt(x,i),'answer('+i+')','option',id==='music'?'Ton '+(i+1):id==='shadow'?x:id==='shoes'?['Knoten','Zwei Schlaufen','Schlaufen kreuzen','Fertige Schleife'][+x.at(-1)]:typeof x==='string'&&token(x)!==x?x:'');return speak?'<div class="readPair">'+choice+speak+'</div>':choice}).join('')+'</div>'
  if(isMulti()){
   fillTray()
   if(id!=='music')document.querySelectorAll('.option').forEach((node,i)=>handleDrag(node,$('#slots'),()=>answer(i)))
@@ -160,14 +156,6 @@ function answer(i){
  if(g.done||g.busy)return
  const b=document.querySelectorAll('.option')[i],x=g.items[i]
  if(b.disabled)return
- if(id==='memory'){
-  b.innerHTML=token(x);b.disabled=true
-  if(g.first===undefined){g.first=i;tone();return}
-  let a=document.querySelectorAll('.option')[g.first],same=g.items[g.first]===x;g.first=undefined
-  if(same){g.used.push(x,x);a.classList.add('match');b.classList.add('match');if(g.used.length===g.items.length)win();else tone(810)}
-  else{retry();if(g.done)return;g.busy=true;const round=g;setTimeout(()=>{a.innerHTML=b.innerHTML=choiceArt(x);a.disabled=b.disabled=round.busy=false},850)}
-  return
- }
  if(id==='music')tone(300*1.122**i,.34)
  if(g.any?!g.answer.includes(x):x!==g.answer[g.used.length])return retry(b)
  if(id!=='music'){b.disabled=true;g.selected.push(i)}
@@ -200,7 +188,7 @@ function retry(b){
  const out=learning.mistake(g)
  $('#lives').outerHTML=lives()
  if(out)return endRound()
- const tip={ice:'Vergleiche die Kugeln mit dem Zettel. Beginne links.',feed:'Welches Futter passt zu diesem Tier?',band:'Spiele die markierte Zahl nach.',money:'Das ist zu viel. Nimm eine kleinere Münze.',memory:'Präge dir beide Karten gut ein.',count:g.tapped===g.answer[0]?'Welche Zahl hast du zuletzt gezählt?':'Tippe jede gelbe Ente einmal an.',robot:'Hier geht es nicht weiter. Nimm einen anderen Weg.',word:'Welcher Buchstabe kommt als Nächstes?',numbers:'Suche die kleinste übrige Zahl.',paint:'Dein Bild hat noch Platz für ein paar Striche.',trace:'Male noch etwas über die grauen Stellen.',shop:'Schau noch einmal auf den Zettel.',plus:'Zähle beide Mengen zusammen.',minus:'Zähle von der ersten Zahl rückwärts.',music:'Hör dir die Töne noch einmal an.'}[id]||'Schau noch einmal genau hin.'
+ const tip={ice:'Vergleiche die Kugeln mit dem Zettel. Beginne links.',feed:'Welches Futter passt zu diesem Tier?',band:'Spiele die markierte Zahl nach.',money:'Das ist zu viel. Nimm eine kleinere Münze.',count:g.tapped===g.answer[0]?'Welche Zahl hast du zuletzt gezählt?':'Tippe jede gelbe Ente einmal an.',robot:'Hier geht es nicht weiter. Nimm einen anderen Weg.',word:'Welcher Buchstabe kommt als Nächstes?',numbers:'Suche die kleinste übrige Zahl.',paint:'Dein Bild hat noch Platz für ein paar Striche.',trace:'Male noch etwas über die grauen Stellen.',shop:'Schau noch einmal auf den Zettel.',plus:'Zähle beide Mengen zusammen.',minus:'Zähle von der ersten Zahl rückwärts.',music:'Hör dir die Töne noch einmal an.'}[id]||'Schau noch einmal genau hin.'
  $('#hint').textContent=tip
  if(b)b.animate([{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'},{transform:'none'}],250)
  if(g.tries>=2&&g.answer){
@@ -214,40 +202,46 @@ function win(){
  window.scrollTo(0,0)
  const prior=learning.medals(p)
  const had=stamp(world),prize=learning.nextPrize(p)
+ const best=id==='memory'&&recordPairs(p,g)
  learning.complete(p,roundKey(),g,true)
  save();header();[523,659,784,1046].forEach((f,i)=>tone(f,.33,i*.11))
  const fresh=!had&&stamp(world),next=worlds[world].slice(3).find(([,k])=>!p.stats[world+'-'+k]?.wins)
- const title=fresh?'Dein neues Bild!':id==='paint'?'Dein Bild hängt im Baumhaus!':id==='money'?'Genau bezahlt!':id==='plus'||id==='minus'?g.cue+' = '+g.answer[0]:id==='count'?(g.answer[0]===1?'Eine Ente!':g.answer[0]+' Enten!'):id==='word'?g.answer.join('')+'!':id==='robot'?'Ziel erreicht!':id==='shop'?'Alles eingepackt!':pick(['Geschafft!','Gut gemacht, '+p.name+'!','Das sitzt!'])
+ const title=fresh?'Dein neues Bild!':id==='memory'?'Alle Paare gefunden!':id==='paint'?'Dein Bild hängt im Baumhaus!':id==='money'?'Genau bezahlt!':id==='plus'||id==='minus'?g.cue+' = '+g.answer[0]:id==='count'?(g.answer[0]===1?'Eine Ente!':g.answer[0]+' Enten!'):id==='word'?g.answer.join('')+'!':id==='robot'?'Ziel erreicht!':id==='shop'?'Alles eingepackt!':pick(['Geschafft!','Gut gemacht, '+p.name+'!','Das sitzt!'])
  say(g.miss?'retrywin':praiseClip(fresh))
  $('#hint').textContent=''
  $('#board').inert=true
  let message='<div class="won"><div class="prize">'+(fresh?landmark(world):star())+'</div><h2>'+title+'</h2><p>'+(fresh?stamps[world]+' · ':'')+'+1 Stern'+(g.miss?' · ✓ Weiterüben':'')+'</p>'+
+ (id==='memory'?pairSummary(best):'')+
  learning.medals(p).filter((m,i)=>m.won&&!prior[i].won).map(m=>btn(medalPic(m)+'<span>'+m.name+'!</span>','progress()','medalNotice')).join('')+
  (prize&&learning.unlocked(p,prize)?prizeNotice(prize):'')+
  (g.bonusMode?'':taskDots(world))+
  '<div>'+btn('Noch mal','nextRound()')+(g.bonusMode?btn('Baumhaus','room()','primary'):fresh?btn('Zum Album','album()','primary'):next?btn('Weiter '+arrow,"play('"+next[1]+"')",'primary','Weiter zu '+next[0].slice(next[0].indexOf(' ')+1)):btn('Zur Karte','mapView()','primary'))+'</div></div>'
  main.querySelector('article').insertAdjacentHTML('beforeend',message)
- flyStar()
+ if(id==='memory'&&!reduced()){
+  const won=$('.won')
+  won.inert=true
+  setTimeout(()=>{
+   if(!won.isConnected)return
+   won.inert=false;flyStar()
+  },570)
+ }else flyStar()
 }
-function play(k,bonusMode=false){
+function play(k,bonusMode=false,pairSize=null){
  if(expired())return pauseGame()
  id=k
  const key=world+'-'+k+(bonusMode?'-bonus':'')
- let l=level(id)
+ let l=p.stats[key]?.level??level(id)
+ const resize=k==='memory'&&pairSizes.includes(pairSize)
+ if(resize)delete p.drafts[key]
  const repeating=!!p.review[key]
- g=learning.start(p,key,()=>{
-  const generated={...makeRound(k,l),l}
-  if(bonusMode){
-   generated.bonusMode=true;generated.title='Finde die Tierpaare'
-   const pairs=mix(animals).slice(0,l+3);generated.items=mix([...pairs,...pairs])
-  }
-  return generated
- },repeating)
+ g=learning.start(p,key,()=>({...makeRound(k,l,bonusMode,pairSize),l}),repeating&&!resize)
  g.repeating=repeating;l=g.l
+ if(k==='memory')prepareMemory(g)
  try{
- show('game','<article><div class="guide">'+btn(companion(p.pet,p.hat),'askFriend()','reader','Aufgabe vorlesen')+'<div><small>'+worlds[world][0]+' · Stufe '+(l+1)+' '+lives()+'</small><h2>'+g.title+'</h2></div>'+btn(icon('M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8M19 5q7 7 0 14'),'listen()','round','Anhören')+'</div><div id="board"></div><div aria-live="polite" id="hint"></div></article>')
+ show('game','<article'+(id==='memory'?' class="pairHouse"':'')+'><div class="guide">'+btn(companion(p.pet,p.hat),'askFriend()','reader','Aufgabe vorlesen')+'<div><small>'+(id==='memory'?(g.bonusMode?'Mein Baumhaus':'Rätselberg'):worlds[world][0]+' · Stufe '+(l+1)+' '+lives())+'</small><h2>'+g.title+'</h2></div>'+btn(icon('M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8M19 5q7 7 0 14'),'listen()','round','Anhören')+'</div><div id="board"></div><div aria-live="polite" id="hint"></div></article>')
  syncReader()
  if(p.voice)listen()
+ if(id==='memory')return memoryBoard()
  if(studioKeys.includes(id))return drawStudio()
  if(id==='money')return drawShop()
  if(id==='robot')return drawRobot()

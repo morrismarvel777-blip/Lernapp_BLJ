@@ -9,6 +9,11 @@ Bisherige Spielstände
 Spielen
 Tippe auf Abenteuer starten und dein Bild. Zum Ausprobieren eignen sich Enten zählen, Nachfahren und Schuhe binden. Der allgemeine Zurück-Pfeil lässt eine offene Runde bestehen. Auf der Karte führt Weiterüben zur Übersicht. Ein Ausrufezeichen steht für eine offene Runde. Ein roter Pfeil bedeutet drei Fehlversuche, ein orangefarbenes Häkchen einen Erfolg mit Hilfe. Bei fehlerfreier Wiederholung verschwindet die Markierung.
 
+Memory
+Am Rätselberg spielst du mit Bildern, im Baumhaus ab fünf Sternen mit Tieren. Tippe auf zwei Karten. Sind sie gleich, bleiben sie offen. Sonst drehen sie sich wieder um und du kannst weiterspielen. Über die Anzahl der Paare links oben kannst du mit 2, 3, 4, 6 oder 8 Paaren neu beginnen.
+
+«Spicken» zeigt dir einmal kurz alle Karten. Mit allen gefundenen Paaren verdienst du einen Stern. Ohne Spicken kannst du auch deinen Bestwert für die wenigsten Züge verbessern.
+
 Mein Baumhaus
 Wähle dein Tier und tippe unter «Schmuck & Hüte» auf eine Belohnung. Ein Schloss öffnet eine Vorschau und zeigt die fehlenden Sterne. Ab 3 Sternen gibt es die Sonnenblume, mit 50 Sternen ist die Sammlung vollständig. Du behältst deine Sterne und alle bisher freigeschalteten Dinge.
 

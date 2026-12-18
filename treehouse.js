@@ -252,7 +252,7 @@ function room(){
  const goal=next?toyIcon(next)+'<div>Noch '+left+' '+(left===1?'Stern':'Sterne')+'<progress class="starMeter" max="'+next.stars+'" value="'+p.stars+'"></progress></div>':
   star()+'Alles freigeschaltet!'
  const options=animals.map((a,i)=>btn(companion(i),'chooseCompanion('+i+')','petChoice',hats[i])).join('')
- const memory=p.disabled.includes(5)?'':btn(svg(badge(5))+'<span>Tier-Memory</span>'+(p.stars<5?lock+'5 '+star():arrow),'bonus()','memoryLink')
+ const memory=p.disabled.includes(5)?'':btn(svg(pairBadge(true),'-4 -4 112 112')+'<span>Tier-Memory</span>'+(p.stars<5?lock+'5 '+star():arrow),'bonus()','memoryLink')
  show('room',`<h1>Mein Baumhaus</h1>
  <svg width="0" height="0" class="defs" aria-hidden="true"><defs><g id="interior">${cabinInterior(p.theme)}</g></defs></svg>
  <div class="lodge">

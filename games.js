@@ -53,7 +53,7 @@ sort:['Lege das Spielzeug in die Kiste','🧸 🪀 🪁 🧩','🧦 🍏 🥄']
 }
 const studioKeys=['ice','feed','band']
 const topicKey=k=>({ice:'shop',feed:'topic_logic',band:'music'})[k]||'topic_'+k
-function generate(id,l){
+function generate(id,l,bonus=false,size){
  if(studioKeys.includes(id))return studioRound(id,l)
  const n=l+2, max=[5,10,20][l],rand=m=>1+Math.floor(Math.random()*m)
  const choice=(title,cue,answer,others)=>({title,cue,answer:[answer],items:mix([answer,...mix(others).slice(0,n-1)])})
@@ -81,7 +81,7 @@ function generate(id,l){
  case 'odd':{let [a,b]=pick([['😃','😄'],['🐱','😺'],['🌝','🌚'],['🍊','🍑']]);return order('Was sieht anders aus?','🔍',[b],[b,...Array(n*3-1).fill(a)])}
  case 'pattern':{let a=symbols.slice(0,n);return order('Setze das Muster fort',a.join('')+' '+a[0]+' …',a.slice(1),a)}
  
- case 'memory':return {title:'Finde die Paare',items:mix([...symbols.slice(0,n),...symbols.slice(0,n)])}
+ case 'memory':return dealMemory(l,bonus,size)
  case 'puzzle':return order('Setze das Bild zusammen','🦊',Array.from({length:[4,6,9][l]},(_,i)=>i))
  case 'robot':return {title:'Führe den Roboter zum Stern',size:n+1,pos:0,goal:n*(n+1)+rand(n)}
  case 'music':return {title:'Spiele die Melodie nach',cue:'',items:['🔴','🟠','🟡','🟢','🔵'],answer:Array.from({length:n},()=>pick(['🔴','🟠','🟡','🟢','🔵']))}

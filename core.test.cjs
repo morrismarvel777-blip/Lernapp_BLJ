@@ -102,7 +102,7 @@ test('Schwierigkeit steigt nach drei Treffern und sinkt nach zwei schwierigen Ru
 function lessons(){
  const context={window:{addEventListener(){}}}
  vm.createContext(context)
- for(const f of ['games','art','playground','studio','kerstin','thorsten','lessons','fips','voice']){
+ for(const f of ['games','art','playground','memory','studio','kerstin','thorsten','lessons','fips','voice']){
   vm.runInContext(fs.readFileSync(f+'.js','utf8'),context,{filename:f+'.js'})
  }
  vm.runInContext('let p={stats:{}},world=0;Object.assign(globalThis,{worlds,words,topicKey,transcript,optionClips,kerstinAudio,thorstenAudio,fipsAudio,fipsText,quiz})',context)
@@ -394,14 +394,88 @@ test('Spielvorschau lädt die passende Einzeldatei und wartet auf das Gastspiel'
   assert.equal(options.credentials,'omit')
   return {ok:true,text:async()=>page}
  }
- const ready=new Function('window','document','fetch','URL','setTimeout','clearTimeout',
+ const ready=new Function('window','document','fetch','URL','setTimeout','clearTimeout','location',
   'return '+script.trim())
- await ready(window,document,request,URL,()=>1,()=>{})
+ await ready(window,document,request,URL,()=>1,()=>{},{hash:'#memory'})
  assert.equal(loaded,'https://example.org/test/spiel.html')
- assert.ok(frame.srcdoc.includes('meta name="lernland-gast"'))
+ assert.ok(frame.srcdoc.includes('meta name="lernland-gast" content="memory"'))
  assert.ok(frame.hidden)
  message({source:{},origin:'null',data:'lernland-bereit'})
  assert.ok(frame.hidden)
  message({source:frame.contentWindow,origin:'null',data:'lernland-bereit'})
  assert.ok(!frame.hidden&&main.hidden)
+})
+
+function memoryRules(){
+ const ctx={}
+ vm.createContext(ctx)
+ for(const file of ['games','memory'])vm.runInContext(fs.readFileSync(file+'.js','utf8'),ctx)
+ return ctx
+}
+test('Beide Kartensätze ergeben bei jeder Grösse vollständige Paare',()=>{
+ const ctx=memoryRules()
+ for(const bonus of [false,true]){
+  for(const n of [2,3,4,6,8])for(let j=0;j<25;j++){
+   const round=ctx.dealMemory(1,bonus,n)
+   assert.equal(round.bonusMode,bonus)
+   assert.equal(round.items.length,2*n)
+   assert.equal(new Set(round.items).size,n)
+   for(const face of round.items){
+    assert.equal(round.items.filter(k=>k===face).length,2)
+    assert.ok(ctx.pairName(face))
+   }
+  }
+  for(let l=0;l<3;l++)assert.equal(ctx.dealMemory(l,bonus).items.length,[6,8,12][l])
+ }
+})
+test('Memory behält die erste Karte und die Zugzahl. Doppeltippen und dritte Karten zählen nicht',()=>{
+ const ctx=memoryRules(),kid=profile(),key='5-memory'
+ const open=()=>ctx.prepareMemory(core.start(kid,key,()=>({items:['A','B','B','A'],l:0})))
+ let g=open()
+ assert.equal(ctx.turnCard(g,0).kind,'first')
+ assert.equal(ctx.turnCard(g,0),undefined)
+ core.snapshot(kid,key,g)
+ g=open()
+ assert.equal(g.first,0)
+ for(let j=1;j<=6;j++){
+  ctx.turnCard(g,0)
+  assert.equal(ctx.turnCard(g,1).kind,'miss')
+  assert.equal(ctx.turnCard(g,3),undefined)
+  assert.equal(ctx.peekAtCards(g),false)
+  core.snapshot(kid,key,g)
+  g=open()
+  assert.equal(g.turns,j)
+  assert.ok(!g.busy&&!g.done)
+ }
+ ctx.turnCard(g,3)
+ assert.equal(ctx.turnCard(g,0).kind,'pair')
+ assert.equal(ctx.turnCard(g,3),undefined)
+ core.snapshot(kid,key,g)
+ g=open()
+ ctx.turnCard(g,2)
+ assert.equal(ctx.turnCard(g,1).kind,'last')
+ assert.equal(g.turns,8)
+ assert.ok(core.complete(kid,key,g,true))
+ assert.ok(!core.complete(kid,key,g,true))
+ assert.equal(kid.stars,1)
+ assert.equal(kid.review[key],undefined)
+ assert.equal(core.week(kid).at(-1).first,0)
+})
+test('Einmal spicken, getrennte Bestwerte und Wiederaufnahme einer älteren Runde',()=>{
+ const ctx=memoryRules(),kid=profile(),key='5-memory-bonus'
+ const old=ctx.prepareMemory({items:['A','A','B','B'],used:['A','A'],bonusMode:true,tries:2,miss:true,first:2})
+ assert.equal(old.turns,3)
+ assert.ok(ctx.peekAtCards(old))
+ core.snapshot(kid,key,old)
+ const g=core.start(kid,key,()=>assert.fail('alte Runde verloren'))
+ assert.equal(ctx.peekAtCards(g),false)
+ assert.equal(ctx.turnCard(g,3).kind,'last')
+ assert.equal(ctx.recordPairs(kid,g),false)
+ const clean={items:g.items,used:g.used,turns:3,bonusMode:true}
+ assert.equal(ctx.recordPairs(kid,clean),true)
+ assert.equal(ctx.recordPairs(kid,{...clean,turns:4}),false)
+ assert.equal(ctx.recordPairs(kid,{...clean,turns:2}),true)
+ assert.equal(ctx.recordPairs(kid,{...clean,bonusMode:false}),true)
+ assert.equal(ctx.recordPairs(kid,{...clean,used:[]}),false)
+ assert.deepEqual({...kid.memoryBest},{'animals-2':2,'pictures-2':3})
 })

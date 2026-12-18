@@ -54,6 +54,7 @@ function changeClothes(i,d){
 const roundKey=()=>world+'-'+id+(g.bonusMode?'-bonus':'')
 function statusText(kid,key){
  const review=kid.review?.[key],draft=kid.drafts?.[key]
+ if(draft&&key.split('-')[1]==='memory')return ' · offen, '+draft.used.length/2+' von '+draft.items.length/2+' Paaren'
  return (draft?' · offen, '+(3-draft.tries)+' Versuche':'')+(review?review.status==='red'?' · noch ungelöst':' · mit Hilfe gelöst':'')
 }
 function taskFlag(key){
@@ -80,17 +81,8 @@ for(const event of ['click','pointerup','pointercancel','keydown'])window.addEve
 document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpoint()})
 function restoreBoard(){
  const buttons=document.querySelectorAll('.option')
- if(id==='memory'){
-  g.items.forEach((x,i)=>{
-   if(g.used.includes(x)||g.first===i){
-    buttons[i].innerHTML=token(x);buttons[i].disabled=true
-    if(g.used.includes(x))buttons[i].classList.add('match')
-   }
-  })
- }else{
-  g.selected.forEach(i=>buttons[i].disabled=true)
-  if(id==='shop')g.used.forEach(x=>document.querySelectorAll('.shopping span')[g.answer.indexOf(x)]?.classList.add('picked'))
- }
+ g.selected.forEach(i=>buttons[i].disabled=true)
+ if(id==='shop')g.used.forEach(x=>document.querySelectorAll('.shopping span')[g.answer.indexOf(x)]?.classList.add('picked'))
  const counted=document.querySelectorAll('.fruit,.duckling')
  g.counted.forEach((i,n)=>{
   const node=counted[i]

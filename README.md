@@ -6,6 +6,14 @@ Deutschsprachiges Lernspiel für Kinder von 3 bis 8 Jahren. Zehn Welten enthalte
 
 Die Vorschau startet die aktuelle Einzeldatei mit einem Gastprofil und 50 Probesternen. Sie lädt über HTML Preview und GitHub, benötigt eine Internetverbindung und speichert keine Eingaben. Zum Testen der Möbel das Baumhaus öffnen. Auf einem eigenen Webserver genügt die Adresse `/vorschau.html`.
 
+## Memory
+
+[Bilder-Memory ausprobieren](https://htmlpreview.github.io/?https://github.com/morrismarvel777-blip/Lernapp_BLJ/blob/main/vorschau.html#memory) · [Tier-Memory ausprobieren](https://htmlpreview.github.io/?https://github.com/morrismarvel777-blip/Lernapp_BLJ/blob/main/vorschau.html#tier-memory)
+
+Im Rätselberg liegen Bildkarten, im Baumhaus ab fünf Sternen Tierkarten. Die Auswahl oben links startet eine neue Runde mit 2, 3, 4, 6 oder 8 Paaren. Die Pfeiltasten wechseln die Karte, die Eingabetaste oder Leertaste dreht sie um.
+
+Zwei verschiedene Karten ergeben einen Zug. Fehlpaare beenden das Memory nicht. «Spicken» deckt die Karten einmal pro Runde kurz auf. Auch mit Hilfe gibt es einen Stern für die abgeschlossene Runde. Bestwerte zählen nur ohne Spicken und werden je Profil, Kartensatz und Grösse getrennt geführt. Die Wochenübersicht zählt eine Runde ohne Fehlpaar und ohne Spicken als direkt gelöst.
+
 ## Auf dem eigenen Gerät spielen
 
 1. [Nur das Spiel herunterladen](https://github.com/morrismarvel777-blip/Lernapp_BLJ/raw/refs/heads/main/spiel.html) oder [Projekt als ZIP herunterladen](https://github.com/morrismarvel777-blip/Lernapp_BLJ/archive/refs/heads/main.zip) und entpacken.
@@ -32,7 +40,7 @@ Bei der ersten Einrichtung brauchst du keine bisherige PIN. Wenn auf dem Gerät 
 - Im Buchstabenwald raschelt beim Nachfahren ein Bleistift. Die Lautstärke folgt der Bewegung. Unter **Ton und Stimme → Klänge** lässt sich das Geräusch ausschalten.
 - Beim Nachsprechen hören die Kinder ein Wort, sprechen es nach und wählen ein Bild. Es gibt keine Mikrofonaufnahme oder Bewertung der Aussprache.
 - Im Alltagsdorf lässt sich das Binden einer Schleife Schritt für Schritt üben. Im Zahlenland können Kinder Formen in passende Umrisse ziehen oder antippen.
-- Offene Aufgaben werden mit **!** markiert. Drei Fehler bedeuten **↻** in Rot. Ein Erfolg nach einem oder zwei Fehlern ergibt **✓** in Orange. Eine fehlerfreie Wiederholung entfernt den Eintrag. Unter **Weiterüben** auf der Karte stehen offene und markierte Aufgaben.
+- Offene Aufgaben werden mit **!** markiert. Ausser beim Memory bedeuten drei Fehler **↻** in Rot. Ein Erfolg nach einem oder zwei Fehlern ergibt **✓** in Orange. Eine fehlerfreie Wiederholung entfernt den Eintrag. Unter **Weiterüben** auf der Karte stehen offene und markierte Aufgaben.
 - Geburtstag und Erfolge beeinflussen die Lernstufe. Ein laufendes Spiel behält seine ursprüngliche Aufgabe. Drei fehlerfreie Runden erhöhen die Stufe, zwei schwierige Runden senken sie.
 
 ### Mein Baumhaus

@@ -110,13 +110,17 @@ function checkArt(){
  if(!g.letter)p.art=$('canvas').toDataURL('image/png')
  win()
 }
-function nextRound(){play(id,g.bonusMode)}
+function nextRound(){play(id,g.bonusMode,g.fixedSize)}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline-Installation nicht verfügbar.'))
 function startApp(){
  if(guestPreview)selectedKid=true
  home()
  if(!db.auth)setup()
- if(guestPreview)window.parent.postMessage('lernland-bereit','*')
+ if(guestPreview){
+  const start=document.querySelector('meta[name="lernland-gast"]').content
+  if(start==='memory'||start==='tier-memory'){world=5;play('memory',start==='tier-memory')}
+  window.parent.postMessage('lernland-bereit','*')
+ }
 }
 let prizesUpdated=false
 for(const kid of db.kids)if(learning.keepPrizes(kid))prizesUpdated=true

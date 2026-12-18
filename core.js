@@ -126,14 +126,18 @@ const learning = (() => {
   round.done = true
   const log=daily(kid)
   log.rounds++
-  if(success){log.wins++;if(!round.miss)log.first++}
+  const memory=key.split('-')[1]==='memory'
+  const clean=memory?!round.peeked&&round.turns===round.items.length/2:!round.miss
+  if(success){log.wins++;if(clean)log.first++}
   delete kid.drafts[key]
   if (!success || round.miss) kid.review[key] = {status:success?'orange':'red', task:copy(round.original)}
   else if (round.repeating) delete kid.review[key]
   const stat = kid.stats[key] ??= {wins:0, level:ageLevel(kid.age), run:0}
   stat.prev = round.tag
   if (success) {stat.wins++; kid.stars++}
-  stat.run = round.miss || !success ? Math.min(0,stat.run)-1 : Math.max(0,stat.run)+1
+  // Beim Memory zählen Erkundungszüge zum Spiel. Viele Züge beeinflussen nur die nächste Stufe.
+  const tricky=memory?round.peeked||round.turns>round.items.length:round.miss
+  stat.run = tricky || !success ? Math.min(0,stat.run)-1 : Math.max(0,stat.run)+1
   if (stat.run >= 3 || stat.run <= -2) {
    stat.level = Math.min(2, Math.max(0,stat.level + Math.sign(stat.run)))
    stat.run = 0

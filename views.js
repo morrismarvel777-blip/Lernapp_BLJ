@@ -88,13 +88,14 @@ function topics(i){
  main.style.setProperty('--accent',color);say('world'+i)
 }
 function topicArt(k,label){
+ if(k==='memory')return svg(pairBadge(),'-4 -4 112 112')
  if(studioKeys.includes(k))return svg(studioArt(k))
  if(k==='shoes')return artFile('shoe3')
  if(k==='speak')return svg(fishPic)
  if(k==='shadow')return formArt('Stern',true)
  const text=(s,c,sz=44)=>'<text x="50" y="68" font-weight="700" font-size="'+sz+'" text-anchor="middle" fill="'+c+'">'+s+'</text>'
  const icons={count:duckPic,plus:text('3+2','#b33a2e',55),minus:text('5−1','#19629f',55),numbers:badge(0),shape:dot(38,40,30,'#ff6046')+box(45,44,45,45,'#088bc4',5)+shape('M7 84L30 33L53 84','#ffbf21'),clock:clockArt(4),money:coin(2),large:group(0,10,.85,duckPic)+group(65,62,.38,duckPic),
- letter:text('Aa','#008161',69),word:badge(1),read:applePic,syllable:text('BA','#d7602c',66),rhyme:group(2,11,.93,fishPic),animal:duckPic,plant:use('pine',49,91,.56),weather:group(48,60,.32,shape('M-145 0Q-160-38-70-47Q-16-152 54-41Q144-54 150 0Z','#5791c8'))+dot(68,32,21,'#ffbe24'),space:group(14,18,.75,starPic),color:badge(4),pattern:repeat(4,i=>dot(18+21*i,54+Math.sin(i*2)*13,15,['#328ecc','#fb5355'][i%2])),puzzle:badge(5),memory:bookPic,odd:group(4,2,.88,duckPic),sport:badge(6),food:applePic,flag:box(9,10,81,80,'#f44039',6)+line('M26 50H74M50 26V74','white',14),continent:badge(7),build:botPic(),robot:botPic(),feeling:badge(9),team:badge(9),kind:group(12,5,.75,starPic)}
+ letter:text('Aa','#008161',69),word:badge(1),read:applePic,syllable:text('BA','#d7602c',66),rhyme:group(2,11,.93,fishPic),animal:duckPic,plant:use('pine',49,91,.56),weather:group(48,60,.32,shape('M-145 0Q-160-38-70-47Q-16-152 54-41Q144-54 150 0Z','#5791c8'))+dot(68,32,21,'#ffbe24'),space:group(14,18,.75,starPic),color:badge(4),pattern:repeat(4,i=>dot(18+21*i,54+Math.sin(i*2)*13,15,['#328ecc','#fb5355'][i%2])),puzzle:badge(5),odd:group(4,2,.88,duckPic),sport:badge(6),food:applePic,flag:box(9,10,81,80,'#f44039',6)+line('M26 50H74M50 26V74','white',14),continent:badge(7),build:botPic(),robot:botPic(),feeling:badge(9),team:badge(9),kind:group(12,5,.75,starPic)}
  return svg(icons[k]||objectArt(k))
 }
 
