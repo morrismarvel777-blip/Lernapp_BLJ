@@ -574,3 +574,86 @@ test('Werkstatt, Suchbild, Zahlen, Muster und Puzzles haben vollständige Lösun
   assert.ok(flight.answer.slice(0,-1).every((x,i)=>Number(x)===flight.answer.length-1-i))
  }
 })
+
+// Die Installation ist an den Ursprung der Spielseite gebunden.
+function installer({preview=false,local=false,apple=false,standalone=false,secure=true}={}){
+ const html=fs.readFileSync('lernland.html','utf8')
+ const code=html.match(/function setupInstall\(\)\{[\s\S]*?\n\}\nsetupInstall\(\)/)[0]
+ const elements={},listeners={},calls=[]
+ const $=id=>elements[id]??={hidden:true,setAttribute(){},querySelector(sel){return $(id+' '+sel)},scrollIntoView(){}}
+ $('#install-origin').hidden=false
+ const window={isSecureContext:secure,addEventListener:(event,cb)=>{listeners[event]=cb}}
+ window.top=window
+ const worker={state:'activated',addEventListener(){},removeEventListener(){}}
+ const navigator={userAgent:apple?'iPhone':'Desktop',standalone,serviceWorker:{register:async url=>{calls.push(url);return {active:worker}}}}
+ const location={pathname:'/lernland.html',hash:'#installieren',replace(url){calls.push(url)}}
+ vm.runInNewContext(code,{window,location,navigator,local,preview,$,matchMedia:()=>({matches:standalone})})
+ return {$,listeners,calls}
+}
+test('Landingpage und Spiel teilen Manifest, Fuchs-Symbol und Startadresse',()=>{
+ const data=JSON.parse(fs.readFileSync('app.webmanifest','utf8'))
+ assert.equal(data.display,'standalone')
+ assert.equal(data.start_url,'./')
+ assert.equal(data.scope,'./')
+ assert.ok(['192x192','512x512'].every(s=>data.icons.some(i=>i.sizes===s&&i.type==='image/png')))
+ for(const file of ['index.html','lernland.html']){
+  const html=fs.readFileSync(file,'utf8')
+  assert.ok(html.includes('rel="manifest" href="app.webmanifest"'))
+  assert.ok(html.includes('rel="apple-touch-icon" href="icon-192.png"'))
+ }
+})
+test('Installation bleibt in der Vorschau, in lokalen Dateien und bei unsicherer Verbindung extern',()=>{
+ for(const params of [{preview:true},{local:true},{secure:false}]){
+  const {$,listeners,calls}=installer(params)
+  assert.ok(!$('#install-origin').hidden)
+  assert.ok($('#install-now').hidden)
+  assert.equal(listeners.beforeinstallprompt,undefined)
+  assert.deepEqual(calls,[])
+ }
+})
+test('Installationsangebot gilt pro Klick einmal und ein Abbruch meldet keinen Erfolg',async()=>{
+ const {$,calls,listeners}=installer()
+ let prompts=0,prevented=0
+ const offer=outcome=>listeners.beforeinstallprompt({preventDefault(){prevented++},async prompt(){prompts++;return {outcome}}})
+ offer('dismissed')
+ assert.equal(prompts,0)
+ await $('#install-now').onclick()
+ assert.match($('#install-state').textContent,/abgebrochen/)
+ await $('#install-now').onclick()
+ assert.equal(prompts,1)
+ assert.ok(!$('#device-steps').hidden)
+ offer('accepted')
+ await $('#install-now').onclick()
+ assert.equal(prompts,2)
+ assert.equal(prevented,2)
+ assert.ok($('#installed-open').hidden)
+ listeners.appinstalled()
+ assert.ok(!$('#installed-open').hidden)
+ assert.ok($('#install-now').hidden)
+ assert.deepEqual(calls,['./sw.js'])
+ assert.match($('#offline-state').textContent,/offline bereit/)
+})
+test('iPhone zeigt die Anleitung, eine über die Landingpage gestartete Web-App öffnet das Spiel',()=>{
+ const {$}=installer({apple:true})
+ assert.ok(!$('#device-steps').hidden)
+ assert.ok($('#guide-apple').open)
+ assert.deepEqual(installer({standalone:true}).calls,['./'])
+})
+test('Service Worker lädt bei Netzausfall die Spielseite aus dem Cache',async()=>{
+ const handlers={},requested=[]
+ const self={registration:{scope:'https://beispiel.test/spiel/'},addEventListener:(e,fn)=>{handlers[e]=fn}}
+ const caches={open:async()=>({match:async f=>{requested.push(f);return f}})}
+ const location={origin:'https://beispiel.test'}
+ vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{self,caches,location,URL,fetch:async()=>{throw Error('offline')}})
+ function visit(path,method='GET'){
+  let result
+  handlers.fetch({request:{url:location.origin+path,mode:'navigate',method},respondWith:r=>{result=r}})
+  return result
+ }
+ assert.equal(await visit('/spiel/'),'./index.html')
+ assert.equal(await visit('/spiel/lernland.html'),'./index.html')
+ assert.equal(await visit('/spiel/fips.js'),'./fips.js')
+ assert.equal(visit('/andere/'),undefined)
+ assert.equal(visit('/spiel/','POST'),undefined)
+ assert.deepEqual(requested,['./index.html','./index.html','./fips.js'])
+})

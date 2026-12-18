@@ -23,6 +23,17 @@ Im Rätselberg liegen Bildkarten, im Baumhaus ab fünf Sternen Tierkarten. Die A
 
 Zwei verschiedene Karten ergeben einen Zug. Fehlpaare beenden das Memory nicht. «Spicken» deckt die Karten einmal pro Runde kurz auf. Auch mit Hilfe gibt es einen Stern für die abgeschlossene Runde. Bestwerte zählen nur ohne Spicken und werden je Profil, Kartensatz und Grösse getrennt geführt. Die Wochenübersicht zählt eine Runde ohne Fehlpaar und ohne Spicken als direkt gelöst.
 
+## Lernland als App installieren
+
+Öffne die [Installationsseite](https://lernappblj-production.up.railway.app/lernland.html#installieren) auf dem gewünschten Gerät in einem normalen Browser. Für ein anderes Hosting gilt der Pfad `/lernland.html#installieren` auf der eigenen HTTPS-Adresse.
+
+- **Android und Computer** – «App installieren» anklicken und die Anfrage des Browsers bestätigen. Wenn keine Anfrage erscheint, hilft «So geht’s» beim Installieren über das Browsermenü.
+- **iPhone und iPad** – In Safari auf «Teilen» tippen und «Zu Home-Bildschirm hinzufügen» wählen. Falls angeboten, «Als Web-App öffnen» aktivieren und «Hinzufügen» wählen.
+
+Öffne das Spiel über das Fuchs-Symbol zunächst mit Internet. Der Browser legt das Spiel, die Bilder und die Stimmen lokal ab (rund 23 MB). Das Symbol führt direkt ins Spiel. Teste den Offline-Start nach dem Laden im Flugmodus. Bei gelöschten Websitedaten muss der Browser die Inhalte neu laden.
+
+In der GitHub-Vorschau und in einer heruntergeladenen Landingpage führt «Zur Installation» zur gehosteten Seite. Die Gastvorschau speichert keinen Spielstand. Für lokale Tests steht nach `npm start` die [Installationsseite auf localhost](http://127.0.0.1:4173/lernland.html#installieren) bereit.
+
 ## Auf dem eigenen Gerät spielen
 
 1. [Nur das Spiel herunterladen](https://github.com/morrismarvel777-blip/Lernapp_BLJ/raw/refs/heads/main/spiel.html) oder [Projekt als ZIP herunterladen](https://github.com/morrismarvel777-blip/Lernapp_BLJ/archive/refs/heads/main.zip) und entpacken.

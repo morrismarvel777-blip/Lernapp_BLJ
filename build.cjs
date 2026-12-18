@@ -15,11 +15,18 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise
 self.addEventListener('fetch',e=>{
  const u=new URL(e.request.url)
  if(e.request.method!=='GET'||u.origin!==location.origin)return
- const file='./'+(u.pathname.slice(u.pathname.lastIndexOf('/')+1)||'index.html')
+ const base=new URL(self.registration.scope).pathname
+ if(!u.pathname.startsWith(base))return
+ const file='./'+(u.pathname.slice(base.length)||'index.html')
+ // Ein gespeicherter Link zur Landingpage startet ohne Netz das bereits geladene Spiel.
+ if(file==='./lernland.html'&&e.request.mode==='navigate'){
+  e.respondWith(fetch(e.request).catch(()=>caches.open(cacheName).then(c=>c.match('./index.html'))))
+  return
+ }
  if(files.includes(file))e.respondWith(caches.open(cacheName).then(c=>c.match(file)).then(r=>r||fetch(e.request)))
 })
 `
-const html=page.replace(/<link rel="manifest"[^>]+>/,'')
+const html=page.replace('<link rel="apple-touch-icon" href="icon-192.png">','').replace(/<link rel="manifest"[^>]+>/,'')
  .replace(/<link rel="stylesheet"[^>]+>/,()=>'<style>'+read('style.css')+'</style>')
  .replace(/<script src="(.*?)"><\/script>/g,(_,f)=>'<script>'+read(f).replace(/if\('serviceWorker'.+register.+/,'')+'</script>')
  .replaceAll('fox.svg',pictures['fox.svg'])
