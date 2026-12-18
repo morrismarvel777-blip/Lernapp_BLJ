@@ -377,3 +377,31 @@ test('Fünf Raumstile und Möbel. Gespeicherte Positionen bleiben im Raum',()=>{
  for(const item of pieces)assert.ok(image.includes('furniture '+item.id))
  assert.equal(core.prepare(profile()).furniture.length,0)
 })
+
+test('Spielvorschau lädt die passende Einzeldatei und wartet auf das Gastspiel',async()=>{
+ const preview=fs.readFileSync('vorschau.html','utf8')
+ assert.match(preview,/sandbox="allow-scripts"/)
+ const script=preview.match(/<script>([\s\S]+?)<\/script>/)[1]
+ const frame={contentWindow:{},hidden:true,focus(){}},main={hidden:false}
+ const elements={iframe:frame,main,button:{},'[role=status]':{}}
+ let loaded,message
+ const page=fs.readFileSync('spiel.html','utf8')
+ const baseURI='https://example.org/test/vorschau.html'
+ const window={addEventListener(name,fn){if(name==='message')message=fn}}
+ const document={baseURI,querySelector:q=>elements[q]}
+ const request=async(url,options)=>{
+  loaded=String(url)
+  assert.equal(options.credentials,'omit')
+  return {ok:true,text:async()=>page}
+ }
+ const ready=new Function('window','document','fetch','URL','setTimeout','clearTimeout',
+  'return '+script.trim())
+ await ready(window,document,request,URL,()=>1,()=>{})
+ assert.equal(loaded,'https://example.org/test/spiel.html')
+ assert.ok(frame.srcdoc.includes('meta name="lernland-gast"'))
+ assert.ok(frame.hidden)
+ message({source:{},origin:'null',data:'lernland-bereit'})
+ assert.ok(frame.hidden)
+ message({source:frame.contentWindow,origin:'null',data:'lernland-bereit'})
+ assert.ok(!frame.hidden&&main.hidden)
+})

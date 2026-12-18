@@ -3,10 +3,19 @@ const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog')
 const animals=['🦊','🐱','🐶','🐼','🐲'],avatars=['👧','👦','👩🏽‍🦱','🧒🏿','👱‍♀️','🧑🏻','👧🏽','👦🏾']
 const profile=(name,age,avatar)=>({name,age,avatar,pet:0,stars:0,stats:{},disabled:[],sound:true,music:true,voice:true,narrator:'fips',tempo:'normal',limit:0,seconds:0,decor:[],hat:'',keptPrizes:[]})
 const key='lernland-v1'
-let loaded
-try{loaded=JSON.parse(localStorage.getItem(key))}catch{}
+// Nur das isolierte Vorschaufenster erhält eine eigene, flüchtige Spielsitzung.
+const guestPreview=window.location?.href==='about:srcdoc'&&window.parent!==window&&document.querySelector('meta[name="lernland-gast"]')!==null
+function loadGame(){
+ if(guestPreview){
+  const guest=profile('Gast',5,0)
+  Object.assign(guest,{stars:50,furniture:['sofa','tank'],decor:['globe','lamp','chest']})
+  return {kids:[guest],index:0,auth:{preview:true},fipsIntroduced:true}
+ }
+ try{return JSON.parse(localStorage.getItem(key))}catch{}
+}
+const loaded=loadGame()
 let db=loaded||{kids:[],index:0},p=learning.prepare(db.kids[db.index]||profile('Profil',5,0)),world=-1,id='',g,screen,context
-function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{if(!window.warned){window.warned=true;alert('Dieser Browser kann hier nicht speichern. Dein Spielstand bleibt nur bis zum Schliessen erhalten.')}}}
+function save(){if(guestPreview)return;try{localStorage.setItem(key,JSON.stringify(db))}catch{if(!window.warned){window.warned=true;alert('Dieser Browser kann hier nicht speichern. Dein Spielstand bleibt nur bis zum Schliessen erhalten.')}}}
 function tone(f=560,d=.14,delay=0){
  if(!p.sound||!window.AudioContext)return
  context??=new AudioContext()
@@ -103,7 +112,12 @@ function checkArt(){
 }
 function nextRound(){play(id,g.bonusMode)}
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>console.warn('Offline-Installation nicht verfügbar.'))
-function startApp(){home();if(!db.auth)setup()}
+function startApp(){
+ if(guestPreview)selectedKid=true
+ home()
+ if(!db.auth)setup()
+ if(guestPreview)window.parent.postMessage('lernland-bereit','*')
+}
 let prizesUpdated=false
 for(const kid of db.kids)if(learning.keepPrizes(kid))prizesUpdated=true
 if((introduceFips(db)||prizesUpdated)&&loaded)save()

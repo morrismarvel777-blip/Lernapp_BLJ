@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lernland · Spielvorschau</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#a0e2f4;color:#18423e;font:600 18px/1.35 system-ui,sans-serif}
+main{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:linear-gradient(#87d7f6,#fef1c4 80%,#a7d866)}
+section{text-align:center;padding:1.4em 1em;border:3px solid #5f371f;border-radius:32px;width:min(92vw,420px);background:#fff9e4;box-shadow:0 6px #d59042,0 9px #653c27}
+h1{margin:0;color:#196854;font-size:2.2em;letter-spacing:-.04em}
+svg{width:82px;filter:drop-shadow(0 4px #e49a42);animation:shine 1.6s ease-in-out infinite alternate}
+@keyframes shine{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){svg{animation:none}}
+small{font-size:.8em;color:#5b674a}
+button{font:inherit;color:#542e1c;background:#ffda57;border:2px solid #693a21;border-radius:25px;padding:10px 16px;cursor:pointer}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#87d7f6}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main><section>
+<svg aria-hidden="true" viewBox="0 0 104 104"><path d="M52 7L66 33 97 39 75 62 78 93 52 79 25 93 29 62 7 39 38 33Z" stroke="#844718" stroke-width="5" stroke-linejoin="round" fill="#ffcf3a"/><g fill="#613824"><circle cx="40" cy="48" r="4"/><circle cx="64" cy="48" r="4"/></g><path d="M44 59Q52 68 60 59" fill="none" stroke="#613824" stroke-width="4" stroke-linecap="round"/></svg>
+<h1>Lernland</h1>
+<p role="status">Wir laden das Spiel mit allen drei Stimmen …</p>
+<small>Gastspiel mit 50 Probesternen · ohne Speicherung</small>
+<p><button type="button" hidden>Erneut laden</button></p>
+</section></main>
+<iframe title="Lernland spielen" name="lernland-vorschau" sandbox="allow-scripts" allow="autoplay" hidden></iframe>
+<script>
+(function(){
+ const frame=document.querySelector('iframe'),status=document.querySelector('[role=status]'),retry=document.querySelector('button')
+ let timeout
+ window.addEventListener('message',event=>{
+  if(event.source!==frame.contentWindow||event.origin!=='null'||event.data!=='lernland-bereit')return
+  clearTimeout(timeout)
+  frame.hidden=false
+  document.querySelector('main').hidden=true
+  frame.focus()
+ })
+ async function loadPreview(){
+  retry.hidden=true
+  status.textContent='Wir laden das Spiel mit allen drei Stimmen …'
+  try{
+   // Die Vorschau und die eingebettete Einzeldatei stammen aus derselben Version.
+   const url=new URL('spiel.html',document.baseURI)
+   const response=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer'})
+   if(!response.ok)throw Error('Spiel nicht verfügbar')
+   const page=await response.text()
+   if(!page.includes('const guestPreview=')||!page.includes('</html>'))throw Error('Datei unvollständig')
+   timeout=setTimeout(()=>{
+    status.textContent='Das Spiel braucht länger als erwartet.'
+    retry.hidden=false
+   },16000)
+   frame.srcdoc=page.replace('<head>','<head><base href="about:srcdoc"><meta name="lernland-gast">')
+  }catch{
+   status.textContent='Das Spiel konnte nicht geladen werden. Prüfe deine Internetverbindung.'
+   retry.hidden=false
+  }
+ }
+ retry.onclick=loadPreview
+ return loadPreview()
+})()
+</script>
+</body>
+</html>

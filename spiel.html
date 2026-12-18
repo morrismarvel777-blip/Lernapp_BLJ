@@ -3194,6 +3194,9 @@ function firstChild(auth){
  }
 }
 function gate(){
+ if(typeof guestPreview!=='undefined'&&guestPreview){
+  return pop('Gastspiel',weeklyView(p)+'<p>Du startest mit 50 Probesternen. Die Vorschau speichert nichts auf diesem Gerät.</p>'+btn('Zurück zum Spiel','modal.close()','primary'))
+ }
  if(!db.auth)return setup()
  pop('Für Erwachsene','<form id="pin">'+authFields()+'<p role="alert"></p><button class="primary">Öffnen</button></form>')
  $('#pin').onsubmit=async e=>{
@@ -3223,6 +3226,7 @@ function openForKid(destination){
  else progress()
 }
 function profiles(destination='map'){
+ if(typeof guestPreview!=='undefined'&&guestPreview)return chooseKid(0,destination)
  if(!db.auth)return setup()
  pop('Wer spielt?',db.kids.map((kid,i)=>btn(dressed(kid)+'<span>'+kid.name+'</span>'+star()+kid.stars,"chooseKid("+i+",'"+destination+"')",'person '+(selectedKid&&db.index===i?'selected':''))).join('')+'<hr>'+btn('＋ Neues Profil','gate()'))
  say('choose')
@@ -3716,10 +3720,19 @@ const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog')
 const animals=['🦊','🐱','🐶','🐼','🐲'],avatars=['👧','👦','👩🏽‍🦱','🧒🏿','👱‍♀️','🧑🏻','👧🏽','👦🏾']
 const profile=(name,age,avatar)=>({name,age,avatar,pet:0,stars:0,stats:{},disabled:[],sound:true,music:true,voice:true,narrator:'fips',tempo:'normal',limit:0,seconds:0,decor:[],hat:'',keptPrizes:[]})
 const key='lernland-v1'
-let loaded
-try{loaded=JSON.parse(localStorage.getItem(key))}catch{}
+// Nur das isolierte Vorschaufenster erhält eine eigene, flüchtige Spielsitzung.
+const guestPreview=window.location?.href==='about:srcdoc'&&window.parent!==window&&document.querySelector('meta[name="lernland-gast"]')!==null
+function loadGame(){
+ if(guestPreview){
+  const guest=profile('Gast',5,0)
+  Object.assign(guest,{stars:50,furniture:['sofa','tank'],decor:['globe','lamp','chest']})
+  return {kids:[guest],index:0,auth:{preview:true},fipsIntroduced:true}
+ }
+ try{return JSON.parse(localStorage.getItem(key))}catch{}
+}
+const loaded=loadGame()
 let db=loaded||{kids:[],index:0},p=learning.prepare(db.kids[db.index]||profile('Profil',5,0)),world=-1,id='',g,screen,context
-function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{if(!window.warned){window.warned=true;alert('Dieser Browser kann hier nicht speichern. Dein Spielstand bleibt nur bis zum Schliessen erhalten.')}}}
+function save(){if(guestPreview)return;try{localStorage.setItem(key,JSON.stringify(db))}catch{if(!window.warned){window.warned=true;alert('Dieser Browser kann hier nicht speichern. Dein Spielstand bleibt nur bis zum Schliessen erhalten.')}}}
 function tone(f=560,d=.14,delay=0){
  if(!p.sound||!window.AudioContext)return
  context??=new AudioContext()
@@ -3816,7 +3829,12 @@ function checkArt(){
 }
 function nextRound(){play(id,g.bonusMode)}
 
-function startApp(){home();if(!db.auth)setup()}
+function startApp(){
+ if(guestPreview)selectedKid=true
+ home()
+ if(!db.auth)setup()
+ if(guestPreview)window.parent.postMessage('lernland-bereit','*')
+}
 let prizesUpdated=false
 for(const kid of db.kids)if(learning.keepPrizes(kid))prizesUpdated=true
 if((introduceFips(db)||prizesUpdated)&&loaded)save()

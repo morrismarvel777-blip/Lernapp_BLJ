@@ -66,6 +66,9 @@ function firstChild(auth){
  }
 }
 function gate(){
+ if(typeof guestPreview!=='undefined'&&guestPreview){
+  return pop('Gastspiel',weeklyView(p)+'<p>Du startest mit 50 Probesternen. Die Vorschau speichert nichts auf diesem Gerät.</p>'+btn('Zurück zum Spiel','modal.close()','primary'))
+ }
  if(!db.auth)return setup()
  pop('Für Erwachsene','<form id="pin">'+authFields()+'<p role="alert"></p><button class="primary">Öffnen</button></form>')
  $('#pin').onsubmit=async e=>{
@@ -95,6 +98,7 @@ function openForKid(destination){
  else progress()
 }
 function profiles(destination='map'){
+ if(typeof guestPreview!=='undefined'&&guestPreview)return chooseKid(0,destination)
  if(!db.auth)return setup()
  pop('Wer spielt?',db.kids.map((kid,i)=>btn(dressed(kid)+'<span>'+kid.name+'</span>'+star()+kid.stars,"chooseKid("+i+",'"+destination+"')",'person '+(selectedKid&&db.index===i?'selected':''))).join('')+'<hr>'+btn('＋ Neues Profil','gate()'))
  say('choose')

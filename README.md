@@ -2,6 +2,10 @@
 
 Deutschsprachiges Lernspiel für Kinder von 3 bis 8 Jahren. Zehn Welten enthalten 57 Themenplätze. Die App funktioniert ohne Werbung und Onlinekonto.
 
+## [Direkt ausprobieren](https://htmlpreview.github.io/?https://github.com/morrismarvel777-blip/Lernapp_BLJ/blob/main/vorschau.html)
+
+Die Vorschau startet die aktuelle Einzeldatei mit einem Gastprofil und 50 Probesternen. Sie lädt über HTML Preview und GitHub, benötigt eine Internetverbindung und speichert keine Eingaben. Zum Testen der Möbel das Baumhaus öffnen. Auf einem eigenen Webserver genügt die Adresse `/vorschau.html`.
+
 ## Auf dem eigenen Gerät spielen
 
 1. [Nur das Spiel herunterladen](https://github.com/morrismarvel777-blip/Lernapp_BLJ/raw/refs/heads/main/spiel.html) oder [Projekt als ZIP herunterladen](https://github.com/morrismarvel777-blip/Lernapp_BLJ/archive/refs/heads/main.zip) und entpacken.
