@@ -62,7 +62,7 @@ function logo(){
  group(-34,40,.41,starPic,-13)+group(675,85,.38,starPic,14)+line('M640 31l5-18M663 45l16-12',milk,8),'-36 -16 756 212','brand')
 }
 function companion(kind=0,hat='',mood=false){
- if(!hat&&!mood)return artFile('friend-'+kind,'friend')
+ if(kind!==0&&!hat&&!mood)return artFile('friend-'+kind,'friend')
  return svg(companionArt(kind,hat,mood),'8 -25 384 380','friend')
 }
 function companionArt(kind=0,hat='',mood=false){
@@ -76,7 +76,7 @@ function companionArt(kind=0,hat='',mood=false){
  sides(()=> (kind===3?oval(144,131,36,40,dark):'')+line('M124 97Q135 88 146 92',kind===3?milk:dark,6)+
  (mood?line('M125 131Q140 107 155 131',cocoa,9):'<g class="blink">'+oval(141,127,14,19,'#382324')+dot(137,120,5.4,'white')+dot(147,134,2.7,'#ffd996')+'</g>')+oval(114,156,16,8,'#ffac87')+dot(133,166,2.3,'#ce7655')+dot(145,171,2.5,'#ce7655'))+
  shape('M182 151C181 138 220 138 218 151Q200 177 182 151','#382324')+oval(195,147,6,2.7,'#ab7871')+
- shape('M175 173Q201 186 225 170Q220 201 202 201Q183 200 175 173','#482328')+shape('M189 191Q199 182 215 191Q204 205 189 191','#ff8078')+
+ '<g class="mouth">'+shape('M175 173Q201 186 225 170Q220 201 202 201Q183 200 175 173','#482328')+shape('M189 191Q199 182 215 191Q204 205 189 191','#ff8078')+'</g>'+
  wearHat(kind,hat)
  let pack=box(116,193,170,110,'#257566',25)+box(240,198,55,104,'#42a081',19)+box(254,245,42,40,'#1e6858',8)+box(253,240,44,17,'#7bc45c',6)+dot(275,254,5,'#fcbe4a')
  let body=shape('M152 195Q87 339 201 319Q315 332 248 195Z',fur,edge,5)+oval(198,272,42,39,'#fff2d6')+

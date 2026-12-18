@@ -102,10 +102,10 @@ test('Schwierigkeit steigt nach drei Treffern und sinkt nach zwei schwierigen Ru
 function lessons(){
  const context={window:{addEventListener(){}}}
  vm.createContext(context)
- for(const f of ['games','art','playground','kerstin','thorsten','lessons','fips','voice']){
+ for(const f of ['games','art','playground','studio','kerstin','thorsten','lessons','fips','voice']){
   vm.runInContext(fs.readFileSync(f+'.js','utf8'),context,{filename:f+'.js'})
  }
- vm.runInContext('let p={stats:{}},world=0;Object.assign(globalThis,{worlds,words,transcript,optionClips,kerstinAudio,thorstenAudio,fipsAudio,fipsText,quiz})',context)
+ vm.runInContext('let p={stats:{}},world=0;Object.assign(globalThis,{worlds,words,topicKey,transcript,optionClips,kerstinAudio,thorstenAudio,fipsAudio,fipsText,quiz})',context)
  return context
 }
 test('Alle Themen und Schwierigkeitsstufen haben spielbare Aufgaben und drei Stimmen',()=>{
@@ -117,7 +117,7 @@ test('Alle Themen und Schwierigkeitsstufen haben spielbare Aufgaben und drei Sti
  for(const w of ctx.worlds){
   for(const [,k] of w.slice(3)){
    count++
-   assert.ok(ctx.transcript['topic_'+k],k)
+   assert.ok(ctx.transcript[ctx.topicKey(k)],k)
    for(let level=0;level<3;level++)for(let n=0;n<35;n++){
     const round=ctx.makeRound(k,level)
     round.used=[]
@@ -130,7 +130,7 @@ test('Alle Themen und Schwierigkeitsstufen haben spielbare Aufgaben und drei Sti
    }
   }
  }
- assert.equal(count,54)
+ assert.equal(count,57)
 })
 test('Web-App und Einzeldatei enthalten dieselben Bilder und Tonbibliotheken',()=>{
  const sw=fs.readFileSync('sw.js','utf8'),page=fs.readFileSync('spiel.html','utf8')
@@ -316,3 +316,64 @@ test('Eine Belohnung wird beim passenden Sieg einmalig freigeschaltet',()=>{
  assert.equal(kid.stars,3)
 })
 
+
+test('Wochenansicht trennt Profile, Jahreswechsel und alte Spielzeit',()=>{
+ const old=new Date(2025,11,31,23),now=new Date(2026,0,1,7)
+ const kid={...profile(),day:old.toDateString(),seconds:54}
+ core.tick(kid,old)
+ core.tick(kid,now)
+ const week=core.week(kid,now)
+ assert.equal(week.length,7)
+ assert.equal(week[5].key,'2025-12-31')
+ assert.equal(week[5].seconds,55)
+ assert.equal(week[6].seconds,1)
+ assert.equal(core.week(profile(),now)[6].seconds,0)
+ core.tick(kid,new Date(2026,0,7))
+ assert.ok(!kid.days['2025-12-31'])
+})
+test('Medaillen gelten auch für alte Sterne. Versuche zählen genau einmal pro Runde',()=>{
+ const kid={...profile(),stats:{'0-plus':{wins:3},'0-minus':{wins:2}}}
+ assert.equal(core.medals(kid).find(m=>m.name==='Rechenkönig').won,true)
+ for(let n=0;n<6;n++){
+  const round=core.start(kid,'3-feed',make)
+  if(n<2)core.mistake(round)
+  core.complete(kid,'3-feed',round,n!==0)
+  assert.equal(core.complete(kid,'3-feed',round,true),false)
+ }
+ const log=core.week(kid).at(-1)
+ assert.deepEqual([log.wins,log.rounds,log.first,kid.stars],[5,6,4,5])
+ assert.ok(core.medals(kid).find(m=>m.name==='Tierexperte').won)
+})
+test('Eis, Futter und Instrumente haben altersgerechte, speicherbare Aufgaben',()=>{
+ const ctx=lessons()
+ for(const [w,k] of [[2,'ice'],[3,'feed'],[4,'band']])for(let l=0;l<3;l++){
+  const key=w+'-'+k,kid=profile()
+  const round=core.start(kid,key,()=>({...ctx.makeRound(k,l),l}))
+  if(k==='ice')assert.ok(round.answer.length>=l+1&&round.answer.length<=l+2)
+  if(k==='feed')assert.equal(new Set(round.answer).size,l+1)
+  if(k==='band')assert.equal(round.answer.length,2+l)
+  round.used.push(round.answer[0])
+  core.snapshot(kid,key,round)
+  assert.deepEqual(core.start(kid,key,()=>assert.fail('Neu gewürfelt')),JSON.parse(JSON.stringify(round)))
+ }
+})
+test('Fünf Raumstile und Möbel. Gespeicherte Positionen bleiben im Raum',()=>{
+ const ctx={learning:core,window:{addEventListener(){}}}
+ vm.createContext(ctx)
+ for(const file of ['art','prizes','playground','cabin','treehouse'])vm.runInContext(fs.readFileSync(file+'.js','utf8'),ctx)
+ const kid=core.prepare({...profile(),pet:0,decor:['lamp','globe','chest'],furniture:['bed','sofa','shelf','tank','box'],light:false,chestOpen:true,turn:2})
+ const scenes=new Set()
+ for(let n=0;n<5;n++)scenes.add(ctx.cabinInterior(n))
+ assert.equal(scenes.size,5)
+ const pieces=ctx.pieces(kid)
+ assert.equal(pieces.length,8)
+ for(const item of pieces){
+  kid.layout[item.id]=[-45,700]
+  const {x,y,w,h}=ctx.bounds(kid,item)
+  assert.ok(x>=w/2&&y>=h&&y<=650)
+ }
+ const image=ctx.cabinContents(kid,true)
+ assert.doesNotMatch(image,/undefined|NaN|Infinity/)
+ for(const item of pieces)assert.ok(image.includes('furniture '+item.id))
+ assert.equal(core.prepare(profile()).furniture.length,0)
+})

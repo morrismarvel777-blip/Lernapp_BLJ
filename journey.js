@@ -4,9 +4,10 @@ function artFile(name,cls='cardArt',alt=''){
  const src=typeof inlinePictures==='undefined'?path:inlinePictures[path]
  return '<img draggable="false" class="'+cls+'" src="'+src+'" alt="'+alt+'">'
 }
-function hideCaption(){document.querySelector('#caption')?.remove()}
+function hideCaption(){stopTalking();document.querySelector('#caption')?.remove()}
 function showCaption(key,who){
  hideCaption()
+ startTalking(who)
  const bubble=document.createElement('aside')
  bubble.id='caption'
  bubble.setAttribute('role','status')

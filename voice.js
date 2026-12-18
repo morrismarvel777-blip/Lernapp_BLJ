@@ -74,6 +74,7 @@ function say(key,after){
  playClip(key,narrator(p),tempo(p),after)
 }
 function instruction(k,round){
+ if(studioKeys.includes(k))return topicKey(k)
  // Die Frage wird als ganzer Satz gesprochen. Keine Emoji-Namen oder Lösungen vorlesen.
  if(k==='speak')return 'speak'+round.voiceIndex
  if(k==='shoes')return 'shoe'+round.used.length
@@ -90,6 +91,7 @@ function instruction(k,round){
  return k
 }
 function hintClip(){
+ if(studioKeys.includes(id))return {ice:'tip_shop',feed:'topic_logic',band:'tip_music'}[id]
  if(id==='count'&&g.tapped===g.answer[0])return 'tip_last'
  return ['money','count','robot','word','numbers','trace','paint','shop','plus','minus','music'].includes(id)?'tip_'+id:'retry'
 }
@@ -132,14 +134,15 @@ function selectSpeaker(b){
 }
 function updateSwitches(){
  syncReader();syncMascot()
- for(const key of ['sound','voice']){
+ for(const key of ['sound','music','voice']){
   const b=$('#switch-'+key)
-  b.textContent=(key==='sound'?'Klänge ':'Vorlesen ')+(p[key]?'an':'aus')
+  b.textContent=(key==='music'?'Musik ':key==='sound'?'Klänge ':'Vorlesen ')+(p[key]?'an':'aus')
   b.setAttribute('aria-pressed',String(p[key]))
  }
 }
 function changeSwitch(k){
  p[k]=!p[k];save();header();updateSwitches()
+ if(k==='music'){syncMusic();return}
  if(k==='sound'){tone();return}
  if(p.voice)sampleVoice(true)
  else{cancelSpeech();$('#sample').textContent='▶ Anhören';voiceStatus('')}
@@ -151,7 +154,7 @@ function closeAudio(){
 }
 function soundSettings(){
  cancelSpeech()
- pop('Ton und Stimme','<div class="switches">'+['sound','voice'].map(k=>'<button id="switch-'+k+'" type="button" onclick="changeSwitch(\''+k+'\')"></button>').join('')+'</div>'+voiceOptions(p)+btn('Fertig','closeAudio()','primary'))
+ pop('Ton und Stimme','<div class="switches">'+['sound','music','voice'].map(k=>'<button id="switch-'+k+'" type="button" onclick="changeSwitch(\''+k+'\')"></button>').join('')+'</div>'+voiceOptions(p)+btn('Fertig','closeAudio()','primary'))
  updateSwitches()
  modal.scrollTop=0
 }

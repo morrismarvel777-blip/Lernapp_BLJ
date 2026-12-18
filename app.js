@@ -1,7 +1,7 @@
-document.querySelector('#land').innerHTML=definitions()+artFile("valley","valley")
+document.querySelector('#land').innerHTML=definitions()+artFile("valley","valley")+landLife()
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog')
 const animals=['🦊','🐱','🐶','🐼','🐲'],avatars=['👧','👦','👩🏽‍🦱','🧒🏿','👱‍♀️','🧑🏻','👧🏽','👦🏾']
-const profile=(name,age,avatar)=>({name,age,avatar,pet:0,stars:0,stats:{},disabled:[],sound:true,voice:true,narrator:'fips',tempo:'normal',limit:0,seconds:0,decor:[],hat:'',keptPrizes:[]})
+const profile=(name,age,avatar)=>({name,age,avatar,pet:0,stars:0,stats:{},disabled:[],sound:true,music:true,voice:true,narrator:'fips',tempo:'normal',limit:0,seconds:0,decor:[],hat:'',keptPrizes:[]})
 const key='lernland-v1'
 let loaded
 try{loaded=JSON.parse(localStorage.getItem(key))}catch{}
@@ -16,9 +16,9 @@ function tone(f=560,d=.14,delay=0){
 const btn=(label,action,cls='',title='')=>`<button type="button" class="${cls}" onclick="${action}" ${title?'aria-label="'+title+'" title="'+title+'"':''}>${label}</button>`
 const icon=d=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`
 const lock=icon('M7 10V7a5 5 0 0110 0v3 M5 10h14v11H5z M12 15v2'),back=icon('M20 12H4M11 5l-7 7 7 7'),arrow=icon('M4 12h16m-7-7 7 7-7 7')
-function show(s,html){pencilStop();modal.close();cancelSpeech();screen=s;document.body.className=s;header();main.innerHTML=html;window.scrollTo(0,0)}
-function pop(title,html){pencilStop();cancelSpeech();modal.innerHTML=btn('×','modal.close()','close round','Schliessen')+'<h2>'+title+'</h2>'+html;if(!modal.open)modal.showModal()}
-modal.addEventListener('close',()=>{if(!modal.open&&(previewing||$('dialog #caption')))cancelSpeech()})
+function show(s,html){pencilStop();modal.close();cancelSpeech();screen=s;document.body.className=s;header();main.innerHTML=html;syncMusic();window.scrollTo(0,0)}
+function pop(title,html){pencilStop();cancelSpeech();modal.innerHTML=btn('×','modal.close()','close round','Schliessen')+'<h2>'+title+'</h2>'+html;if(!modal.open)modal.showModal();syncMusic()}
+modal.addEventListener('close',()=>{syncMusic();if(!modal.open&&(previewing||$('dialog #caption')))cancelSpeech()})
 const total=w=>worlds[w].slice(3).reduce((sum,[,k])=>sum+(p.stats[w+'-'+k]?.wins||0),0)
 const totalWorlds=()=>worlds.filter((_,i)=>total(i)).length
 function level(k){return p.stats[world+'-'+k]?.level??learning.ageLevel(p.age)}
@@ -33,6 +33,8 @@ function admin(i=db.index,user=editingUser){
  <label>Avatar<select id="face">${avatars.map((a,j)=>'<option '+(kid.avatar===j?'selected':'')+'>'+a+'</option>').join('')}</select></label>
  <label>Minuten pro Tag (0 = frei)<input id="limit" type="number" required min="0" max="1440" value="${kid.limit}"></label>
  <p>Heute gespielt · ${kid.day===new Date().toDateString()?Math.floor(kid.seconds/60):0} Min.</p>
+ ${db.kids[i]?weeklyView(kid):''}
+ <label>Hintergrundmusik<input id="songs" type="checkbox" ${(kid.music??kid.sound)?'checked':''}></label>
  <label>Klänge<input id="sounds" type="checkbox" ${kid.sound?'checked':''}></label><label>Vorlesen<input id="voice" type="checkbox" ${kid.voice?'checked':''}></label>
  ${voiceOptions(kid,true)}
  <h3>Welten und Fortschritt</h3>${worlds.map(([name,a,,...list],j)=>`<details><summary>${a} ${name}</summary>${list.map(([t,k])=>{let s=kid.stats[j+'-'+k];return '<p>'+t+' · '+(s?.wins||0)+' ⭐'+(s?' · Stufe '+(s.level+1):'')+statusText(kid,j+'-'+k)+'</p>'}).join('')}</details><label>Aktiv<input type="checkbox" class="enabled" ${kid.disabled.includes(j)?'':'checked'}></label>`).join('')}
@@ -48,7 +50,7 @@ function admin(i=db.index,user=editingUser){
  let auth=db.auth
  if(newPin)auth=await credentials(user,newPin)
  if(!form.isConnected||!modal.open)return
- Object.assign(kid,{name,birth,avatar:$('#face').selectedIndex,limit:+$('#limit').value,disabled,sound:$('#sounds').checked,voice:$('#voice').checked,narrator:selectedNarrator(),tempo:$('#tempo').value})
+ Object.assign(kid,{name,birth,avatar:$('#face').selectedIndex,limit:+$('#limit').value,disabled,sound:$('#sounds').checked,music:$('#songs').checked,voice:$('#voice').checked,narrator:selectedNarrator(),tempo:$('#tempo').value})
  db.auth=auth;db.kids[i]=kid;chooseKid(i,'home')
  }
 }
@@ -56,7 +58,7 @@ function removeKid(i){if(confirm(db.kids[i].name+' und alle Sterne unwiderruflic
 function today(){if(learning.adjust(p))save();const day=new Date().toDateString();if(p.day!==day){p.seconds=0;p.day=day}}
 function expired(){today();return p.limit&&p.seconds>=60*p.limit}
 function pauseGame(){show('pause','<article><h1>🌙 Zeit für eine Pause</h1><p>Morgen geht es weiter!</p>'+btn('Nach Hause','home()')+'</article>')}
-setInterval(()=>{if(screen==='game'&&!document.hidden&&!modal.open&&!g.done){today();p.seconds++;if(p.seconds%5===0)save();if(expired()){save();pauseGame()}}},1000)
+setInterval(()=>{if(screen==='game'&&!document.hidden&&!modal.open&&!g.done){today();learning.tick(p);if(p.seconds%5===0)save();if(expired()){save();pauseGame()}}},1000)
 window.addEventListener('pagehide',()=>{checkpoint();save()})
 function puzzle(){
  $('#board').innerHTML='<p>Tippe zwei Teile an, um sie zu tauschen.</p><div class="puzzle" style="--cols:'+g.cols+'">'+g.items.map((v,i)=>`<button onclick="swap(${i})" aria-label="Bildteil ${i+1}" style="background-size:${g.cols*100}% ${g.rows*100}%;background-position:${v%g.cols*100/(g.cols-1)}% ${Math.floor(v/g.cols)*100/(g.rows-1)}%"></button>`).join('')+'</div>'

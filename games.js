@@ -2,9 +2,9 @@
 const worlds=[
 ['Zahlenland','🐰','#ff8956',['🐣 Enten zählen','count'],['➕ Plus rechnen','plus'],['➖ Minus rechnen','minus'],['🔢 Zahlenreihe','numbers'],['🔺 Formen','shape'],['🔷 Schatten','shadow'],['🕓 Die Uhr','clock'],['🪙 Am Kiosk','money'],['🐘 Grössen','large']],
 ['Buchstabenwald','🦉','#51c877',['🔤 Anlaut','letter'],['✏️ Nachfahren','trace'],['📖 Wörter bauen','word'],['🍎 Lesen','read'],['👏 Silben','syllable'],['🐭 Reime','rhyme'],['💬 Nachsprechen','speak']],
-['Alltagsdorf','🐶','#f4bb37',['🦷 Morgenrituale','routine'],['🧤 Anziehen','dress'],['👟 Schuhe binden','shoes'],['🍽️ Tisch decken','table'],['🛒 Einkaufsliste','shop'],['🧸 Aufräumen','sort'],['🚦 Im Verkehr','traffic']],
-['Entdeckerwald','🦋','#19ba9c',['🐾 Tierspuren','animal'],['🌱 Pflanzen','plant'],['🌦️ Wetter & Jahreszeiten','weather'],['🌙 Weltall','space'],['♻️ Umwelt','nature']],
-['Kreativinsel','🦜','#f678a4',['🎨 Farben','color'],['🖍️ Malstudio','paint'],['🎹 Melodien','music'],['🟡 Perlenketten','pattern']],
+['Alltagsdorf','🐶','#f4bb37',['🦷 Morgenrituale','routine'],['🧤 Anziehen','dress'],['👟 Schuhe binden','shoes'],['🍽️ Tisch decken','table'],['🛒 Einkaufsliste','shop'],['🧸 Aufräumen','sort'],['🚦 Im Verkehr','traffic'],['🍦 Eis verkaufen','ice']],
+['Entdeckerwald','🦋','#19ba9c',['🐾 Tierspuren','animal'],['🌱 Pflanzen','plant'],['🌦️ Wetter & Jahreszeiten','weather'],['🌙 Weltall','space'],['♻️ Umwelt','nature'],['🐼 Tiere füttern','feed']],
+['Kreativinsel','🦜','#f678a4',['🎨 Farben','color'],['🖍️ Malstudio','paint'],['🎹 Melodien','music'],['🟡 Perlenketten','pattern'],['🎹 Instrumente','band']],
 ['Rätselberg','🐼','#a78af1',['🧠 Memory','memory'],['🔍 Anders als die anderen','odd'],['🧩 Bilderpuzzle','puzzle'],['💎 Muster','pattern'],['💡 Was passt zusammen?','logic']],
 ['Bewegungspark','🐸','#80c447',['👂 Mein Körper','body'],['👈 Links und rechts','direction'],['⚽ Sport','sport'],['💃 Bewegungsfolge','moves'],['🥕 Gutes Essen','food']],
 ['Weltreise','🐧','#46b6ef',['🚩 Flaggen','flag'],['🗼 Sehenswürdigkeiten','place'],['💬 Hallo Welt','hello'],['🌍 Tiere & Kontinente','continent']],
@@ -51,7 +51,10 @@ table:['Decke den Tisch','🍽️ 🥄 🥛 🍴','🧦 🧸 🩳'],
 shop:['Kaufe diese Dinge','🍌 🍓 🍏 🥕 🥖 🧀 🥛','🧅 🍋 🥦'],
 sort:['Lege das Spielzeug in die Kiste','🧸 🪀 🪁 🧩','🧦 🍏 🥄']
 }
+const studioKeys=['ice','feed','band']
+const topicKey=k=>({ice:'shop',feed:'topic_logic',band:'music'})[k]||'topic_'+k
 function generate(id,l){
+ if(studioKeys.includes(id))return studioRound(id,l)
  const n=l+2, max=[5,10,20][l],rand=m=>1+Math.floor(Math.random()*m)
  const choice=(title,cue,answer,others)=>({title,cue,answer:[answer],items:mix([answer,...mix(others).slice(0,n-1)])})
  const num=(title,cue,a)=>choice(title,cue,a,Array.from({length:7},(_,i)=>Math.max(0,a-3)+i).filter(x=>x!==a))

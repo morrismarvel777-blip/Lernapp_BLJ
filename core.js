@@ -54,6 +54,11 @@ const learning = (() => {
  }
  function prepare(kid) {
   kid.voice ??= true
+  kid.music ??= kid.sound!==false
+  kid.seconds ??= 0
+  kid.layout ??= {}
+  kid.furniture ??= []
+  kid.theme ??= 0
   kid.drafts ??= {}
   kid.review ??= {}
   return kid
@@ -75,10 +80,53 @@ const learning = (() => {
   round.tries = (round.tries || 0) + 1
   return round.tries >= 3
  }
+ // Lokale Kalendertage, auch über die Sommerzeit hinweg. Keine Tageswerte rückwirkend schätzen.
+ function dayKey(date){
+  return [date.getFullYear(),date.getMonth()+1,date.getDate()].map(x=>String(x).padStart(2,'0')).join('-')
+ }
+ function week(kid,now=new Date()){
+  return Array.from({length:7},(_,i)=>{
+   const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6+i,12)
+   const key=dayKey(date)
+   const entry=kid.days?.[key]
+   return {date,key,seconds:entry?.seconds??(kid.day===date.toDateString()?kid.seconds||0:0),
+    rounds:entry?.rounds||0,wins:entry?.wins||0,first:entry?.first||0}
+  })
+ }
+ function daily(kid,now=new Date()){
+  const key=dayKey(now)
+  kid.days??={}
+  if(!kid.days[key]){
+   const keep=week(kid,now).map(x=>x.key)
+   for(const k of Object.keys(kid.days))if(!keep.includes(k))delete kid.days[k]
+   kid.days[key]={seconds:kid.day===now.toDateString()?kid.seconds||0:0,rounds:0,wins:0,first:0}
+  }
+  return kid.days[key]
+ }
+ function tick(kid,now=new Date()){
+  const log=daily(kid,now)
+  if(kid.day!==now.toDateString()){kid.day=now.toDateString();kid.seconds=0}
+  log.seconds=++kid.seconds
+ }
+ function medals(kid){
+  const wins=(...keys)=>keys.reduce((n,k)=>n+(kid.stats[k]?.wins||0),0)
+  const visits=new Set(Object.keys(kid.stats).filter(k=>kid.stats[k].wins).map(k=>k.split('-')[0])).size
+  return [
+   ['Rechenkönig','Plus oder Minus',wins('0-plus','0-minus'),5,0],
+   ['Buchstabenprofi','Anlaut, Schreiben oder Wörter',wins('1-letter','1-trace','1-word'),5,1],
+   ['Tierexperte','Tierspuren oder Füttern',wins('3-feed','3-animal'),5,3],
+   ['Eismeister','Eis verkaufen',wins('2-ice'),5,2],
+   ['Bühnenstar','Töne nachspielen',wins('4-band','4-music'),5,4],
+   ['Weltenbummler','Verschiedene Welten',visits,10,7]
+  ].map(([name,task,count,goal,icon])=>({name,task,count,goal,icon,won:count>=goal}))
+ }
  function complete(kid, key, round, success) {
   if (round.done) return false
   prepare(kid)
   round.done = true
+  const log=daily(kid)
+  log.rounds++
+  if(success){log.wins++;if(!round.miss)log.first++}
   delete kid.drafts[key]
   if (!success || round.miss) kid.review[key] = {status:success?'orange':'red', task:copy(round.original)}
   else if (round.repeating) delete kid.review[key]
@@ -92,6 +140,6 @@ const learning = (() => {
   }
   return true
  }
- return {prizes,keepPrizes,unlocked,placed,equip,nextPrize,ageOf, ageLevel, adjust, prepare, snapshot, start, mistake, complete}
+ return {week,tick,medals,prizes,keepPrizes,unlocked,placed,equip,nextPrize,ageOf, ageLevel, adjust, prepare, snapshot, start, mistake, complete}
 })()
 if (typeof module !== 'undefined') module.exports = learning

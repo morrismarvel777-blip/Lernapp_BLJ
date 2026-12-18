@@ -10,19 +10,24 @@ Spielen
 Tippe auf Abenteuer starten und dein Bild. Zum Ausprobieren eignen sich Enten zählen, Nachfahren und Schuhe binden. Der allgemeine Zurück-Pfeil lässt eine offene Runde bestehen. Auf der Karte führt Weiterüben zur Übersicht. Ein Ausrufezeichen steht für eine offene Runde. Ein roter Pfeil bedeutet drei Fehlversuche, ein orangefarbenes Häkchen einen Erfolg mit Hilfe. Bei fehlerfreier Wiederholung verschwindet die Markierung.
 
 Mein Baumhaus
-Wähle dein Tier und tippe unter «Schmuck und Hüte» auf eine Belohnung. Ein Schloss öffnet eine Vorschau und zeigt die fehlenden Sterne. Ab 3 Sternen gibt es die Sonnenblume, mit 50 Sternen ist die Sammlung vollständig. Du behältst deine Sterne und alle bisher freigeschalteten Dinge.
+Wähle dein Tier und tippe unter «Schmuck & Hüte» auf eine Belohnung. Ein Schloss öffnet eine Vorschau und zeigt die fehlenden Sterne. Ab 3 Sternen gibt es die Sonnenblume, mit 50 Sternen ist die Sammlung vollständig. Du behältst deine Sterne und alle bisher freigeschalteten Dinge.
 
-Tippe auf ein Stück im Zimmer, um es wegzuräumen. Tippe an der Leiste auf einen Hut und auf das Tier, um ihn wieder abzunehmen. Dein Bild aus dem Malstudio hängt rechts neben dem Fenster. Du kannst es zum Vergrössern antippen.
+Unter «Möbel» findest du Bett, Sofa, Bücherregal, Aquarium und Spielzeugkiste. Unter «Design» kannst du zwischen Holz, Dschungel, Schneehütte, Unterwasserwelt und Weltraum wechseln.
+
+Ziehe Möbel und Schmuck mit dem Finger oder der Maus an ihren Platz. Mit der Tastatur geht das über Tab und die Pfeiltasten. Tippe auf die Karte, um ein Stück wegzuräumen. «Plätze zurücksetzen» setzt die Positionen zurück. Tippe im Zimmer auf die Laterne, den Globus oder die Schatztruhe, um sie auszuprobieren. Tippe an der Leiste auf einen Hut und auf das Tier, um ihn wieder abzunehmen. Dein Bild aus dem Malstudio hängt rechts neben dem Fenster. Du kannst es zum Vergrössern antippen.
+
+Neue Spiele und Medaillen
+Im Alltagsdorf stapelst du beim Eisverkauf die Kugeln in der Reihenfolge der Bestellung von links nach rechts. «Zurück» nimmt die letzte Kugel weg. Im Entdeckerwald ziehst du das passende Futter zum Tier oder tippst es an. Auf der Kreativinsel spielst du Klavier, Trommel und Xylophon. Wähle «Frei spielen» zum Ausprobieren oder «Nachspielen» für eine Aufgabe mit Stern. Tippe auf deinen Sternenzähler, um deine Medaillen zu sehen.
 
 Ton und Stimme
 Probiere bei der Einrichtung «Fips anhören» aus oder tippe auf dem Startbildschirm auf das Tier. Im Spiel gibt dir das Tier mit dem Fragezeichen einen Tipp. Am Lautsprecher rechts neben der Aufgabe hörst du die Frage noch einmal.
 
-Unter «Ton und Stimme» kannst du Fips, Kerstin oder Thorsten wählen, das Tempo ändern und Klänge und Vorlesen getrennt einschalten. Fips ist für neue Profile und beim Wechsel auf diese Version einmalig für das zuletzt aktive Profil ausgewählt. Eine Stummschaltung bleibt erhalten. Mit «Fips hören» auf dem Startbildschirm kannst du vor der Profilauswahl trotzdem die Hörprobe abspielen. Für das ganze Spiel wähle nach der Profilauswahl oben den Lautsprecher und tippe auf Fips. Alle drei Stimmen sind in der Datei enthalten und funktionieren ohne Internet. Lernland nimmt keinen Ton auf.
+Unter «Ton und Stimme» kannst du Fips, Kerstin oder Thorsten wählen, das Tempo ändern und Musik, Klänge und Vorlesen getrennt einschalten. Fips ist für neue Profile und beim Wechsel auf diese Version einmalig für das zuletzt aktive Profil ausgewählt. Eine Stummschaltung bleibt erhalten. Mit «Fips hören» auf dem Startbildschirm kannst du vor der Profilauswahl trotzdem die Hörprobe abspielen. Für das ganze Spiel wähle nach der Profilauswahl oben den Lautsprecher und tippe auf Fips. Alle drei Stimmen sind in der Datei enthalten und funktionieren ohne Internet. Lernland nimmt keinen Ton auf.
 
 Beim Nachfahren hörst du mit eingeschalteten Klängen das Reiben des Bleistifts. Zum Nachsprechen einfach laut mitmachen.
 
 Für Erwachsene
-Tippe auf das Schloss und gib Benutzername und PIN ein. Hier kannst du Profile anlegen, Spielzeit und Welten einstellen, den Fortschritt ansehen und die PIN ändern. Die Kindersperre ist für ein gemeinsam genutztes Gerät gedacht. Ein lokaler Prüfwert dient zum Abgleich der Eingabe. Nutze eine eigene PIN für dieses Spiel. Es gibt keine Wiederherstellung per E-Mail.
+Tippe auf das Schloss und gib Benutzername und PIN ein. Die Wochenübersicht zeigt dir für das gewählte Kind die aktive Spielzeit und die gelösten Aufgaben der letzten sieben Tage. Die Erfassung der Tagesergebnisse beginnt mit dieser Version. Hier kannst du Profile anlegen, Spielzeit und Welten einstellen, den Fortschritt ansehen und die PIN ändern. Die Kindersperre ist für ein gemeinsam genutztes Gerät gedacht. Ein lokaler Prüfwert dient zum Abgleich der Eingabe. Nutze eine eigene PIN für dieses Spiel. Es gibt keine Wiederherstellung per E-Mail.
 
 Browser und Tablet
 Die Daten bleiben in diesem Browser. Gelöschte Browserdaten, ein privates Fenster oder ein anderer Speicherort können zum Verlust oder Fehlen des Spielstands führen. Nutze Lernland nur in einem Tab gleichzeitig. Wenn die Speicherung fehlschlägt, zeigt die App einen Hinweis.

@@ -25,7 +25,7 @@ function header(){
   return
  }
  const nav={map:'home()',topics:'mapView()',game:g?.bonusMode?'room()':'topics(world)',room:'home()',pause:'home()'}
- const volume='M3 9h4l5-5v16l-5-5H3z '+(p.sound||p.voice?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6')
+ const volume='M3 9h4l5-5v16l-5-5H3z '+(p.sound||p.music||p.voice?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6')
  $('header').innerHTML=(screen==='home'?btn(dressed(p)+'<span>'+p.name+'</span>'+icon('M6 9l6 6 6-6'),'profiles()','profile'):btn(back,nav[screen],'round','Zurück'))+
  '<div class="tools">'+btn(star()+p.stars,'progress()','points','Meine Sterne')+btn(icon(volume),'soundSettings()','round','Ton und Stimme')+btn(lock,'gate()','round','Erwachsenenbereich')+'</div>'
 }
@@ -71,7 +71,7 @@ function mapView(){
 let compact=false
 function renderAtlas(){
  compact=window.innerWidth<=700
- $('.atlas').innerHTML=mapArt(compact)
+ $('.atlas').innerHTML=mapArt(compact)+landLife(true)
  if(journeyList().length)$('.atlas').insertAdjacentHTML('afterend',btn('↻ Weiterüben · '+journeyList().length,'showJourney()','continueList'))
 }
 window.addEventListener('resize',()=>{if(screen==='map'&&compact!==(window.innerWidth<=700))renderAtlas()})
@@ -84,10 +84,11 @@ function topics(i){
  let featured=list.find(([,k])=>!p.stats[i+'-'+k]?.wins)
  show('topics','<div class="worldIntro">'+landmark(i)+'<div><h1>'+name+'</h1><p>'+captions[i]+'</p></div></div>'+
  '<div class="stampTrail">'+btn(taskDots(i)+(earned?'Bild im Album':(3-learned(i))===1?'Noch ein neues Spiel fürs Bild':'Noch '+(3-learned(i))+' neue Spiele fürs Bild')+svg(bookPic),'album()','routeInfo')+'</div>'+
- '<section class="tiles">'+list.map(([label,k],j)=>{let a=p.stats[i+'-'+k],flag=taskFlag(i+'-'+k);return '<div class="tileWrap">'+btn('<b class="tileArt">'+topicArt(k,label)+'</b><span>'+label.slice(label.indexOf(' ')+1)+'</span>'+(a?.wins?'<em>'+star()+a.wins+'</em>':'')+(flag|| (featured?.[1]===k&&!earned?'<small>Hier lang!</small>':'')),"play('"+k+"')",'tile')+speakerFor('topic_'+k,label.slice(label.indexOf(' ')+1))+'</div>'}).join('')+'</section>')
+ '<section class="tiles">'+list.map(([label,k],j)=>{let a=p.stats[i+'-'+k],flag=taskFlag(i+'-'+k);return '<div class="tileWrap">'+btn('<b class="tileArt">'+topicArt(k,label)+'</b><span>'+label.slice(label.indexOf(' ')+1)+'</span>'+(a?.wins?'<em>'+star()+a.wins+'</em>':'')+(flag|| (featured?.[1]===k&&!earned?'<small>Hier lang!</small>':'')),"play('"+k+"')",'tile')+speakerFor(topicKey(k),label.slice(label.indexOf(' ')+1))+'</div>'}).join('')+'</section>')
  main.style.setProperty('--accent',color);say('world'+i)
 }
 function topicArt(k,label){
+ if(studioKeys.includes(k))return svg(studioArt(k))
  if(k==='shoes')return artFile('shoe3')
  if(k==='speak')return svg(fishPic)
  if(k==='shadow')return formArt('Stern',true)
@@ -98,6 +99,6 @@ function topicArt(k,label){
 }
 
 function progress(){
- pop('Meine Sterne','<h3>'+star()+p.stars+' · '+totalWorlds()+' von 10 Welten</h3>'+worlds.map(([name],i)=>'<div class="row">'+svg(badge(i))+' '+name+'<b>'+star()+total(i)+'</b></div>').join('')+btn('Mein Album','album()')+btn('Baumhaus','room()','primary'));say('progress')
+ pop('Meine Sterne','<h3>'+star()+p.stars+' · '+totalWorlds()+' von 10 Welten</h3>'+medalShelf()+worlds.map(([name],i)=>'<div class="row">'+svg(badge(i))+' '+name+'<b>'+star()+total(i)+'</b></div>').join('')+btn('Mein Album','album()')+btn('Baumhaus','room()','primary'));say('progress')
 }
 function showPainting(){pop('Mein Bild','<img class="painting" alt="Mein letztes Bild" src="'+p.art+'">')}

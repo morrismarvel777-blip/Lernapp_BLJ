@@ -1,10 +1,10 @@
 # Lernland
 
-Deutschsprachiges Lernspiel für Kinder von 3 bis 8 Jahren. Zehn Welten enthalten 54 Themenplätze. Die App funktioniert ohne Werbung und Onlinekonto.
+Deutschsprachiges Lernspiel für Kinder von 3 bis 8 Jahren. Zehn Welten enthalten 57 Themenplätze. Die App funktioniert ohne Werbung und Onlinekonto.
 
 ## Auf dem eigenen Gerät spielen
 
-1. [Projekt als ZIP herunterladen](https://github.com/morrismarvel777-blip/Lernapp_BLJ/archive/refs/heads/main.zip) und entpacken.
+1. [Nur das Spiel herunterladen](https://github.com/morrismarvel777-blip/Lernapp_BLJ/raw/refs/heads/main/spiel.html) oder [Projekt als ZIP herunterladen](https://github.com/morrismarvel777-blip/Lernapp_BLJ/archive/refs/heads/main.zip) und entpacken.
 2. **spiel.html** im Browser öffnen. Alle Bilder und drei Stimmen sind eingebettet. Zum Spielen reicht diese Datei.
 3. Beim ersten Start als erwachsene Person Benutzername und vierstellige PIN wählen. Danach einen Rufnamen und das Geburtsdatum des Kindes eingeben. Über das Schloss lassen sich weitere Profile anlegen.
 4. **Abenteuer starten** antippen und die eigene Figur wählen. Für eine erste Runde eignen sich Zahlenland → Enten zählen und Buchstabenwald → Nachfahren.
@@ -12,6 +12,17 @@ Deutschsprachiges Lernspiel für Kinder von 3 bis 8 Jahren. Zehn Welten enthalte
 Bei der ersten Einrichtung brauchst du keine bisherige PIN. Wenn auf dem Gerät noch ein älterer Spielstand mit der damaligen Standard-PIN liegt, kannst du direkt eine eigene PIN wählen. Nur eine früher individuell geänderte PIN muss einmal bestätigt werden. Die [Kurzanleitung](Anleitung.txt) beschreibt die Übernahme älterer Spielstände, die Installation und die Einstellungen.
 
 ## Neu in dieser Version
+
+- **Alltagsdorf → Eis verkaufen**. Lies die Bestellung von links nach rechts, wähle die passenden Kugeln aus und tippe auf «Verkaufen».
+- **Entdeckerwald → Tiere füttern**. Wähle für jedes Tier das Futter per Antippen oder Ziehen aus.
+- **Kreativinsel → Instrumente**. Klavier, Trommel und Xylophon bieten freies Spiel und kurze Tonfolgen zum Nachspielen. Sterne gibt es für gelöste Aufgaben.
+- **Baumhaus → Möbel und Design**. Fünf Möbel und vier weitere Zimmerstile sind sofort verfügbar. Die Einrichtung bleibt je Profil gespeichert.
+- **Sternenzähler → Medaillen**. Sechs Auszeichnungen berücksichtigen auch bisherige Spielergebnisse.
+- **Schloss → Die letzten 7 Tage**. Die Übersicht zeigt aktive Spielzeit, abgeschlossene und gelöste Runden sowie die Anzahl der direkt gelösten Aufgaben. Die tägliche Aufschlüsselung der Runden beginnt mit dieser Version.
+- Wolken, Schmetterlinge, Enten und ein fliegender Belohnungsstern beleben das Spiel. Bei reduzierter Bewegung entfallen die neuen Bewegungsanimationen. Fips bewegt beim Sprechen den Mund zur lokalen Tonspur.
+- Die zehn Welten haben eigene Melodien. Unter **Ton und Stimme** lassen sich Musik, Klänge und Vorlesen unabhängig schalten. Während der Instrumenten- und Melodieaufgaben pausiert die Hintergrundmusik.
+
+## Stimmen und Zeichenklänge
 
 - **Fips** ist die neue Fuchsstimme. Schon bei der ersten Einrichtung lässt sich die Stimme mit **Fips anhören** ausprobieren. Auf dem Startbildschirm begrüsst dich dein Begleiter, wenn du ihn antippst.
 - Im Buchstabenwald raschelt beim Nachfahren ein Bleistift. Die Lautstärke folgt der Bewegung. Unter **Ton und Stimme → Klänge** lässt sich das Geräusch ausschalten.
@@ -33,7 +44,7 @@ Im Baumhaus können Kinder die Figur umziehen, ihr Tier wählen und zwölf Beloh
 | 15 | Ballon | 42 | Federhut |
 | 18 | Zylinder | 50 | Schatztruhe |
 
-Ein Tipp auf die Deko räumt sie wieder weg. Hüte hängen an der Leiste und lassen sich direkt dort aufsetzen. Zum Abnehmen auf das Tier tippen. Das eigene Bild lässt sich im Rahmen vergrössern. Das Tier-Memory bleibt ab fünf Sternen verfügbar.
+Ziehe Möbel und Deko mit Maus oder Finger an ihren Platz. Mit der Tastatur wählst du einen Gegenstand über Tab und bewegst ihn mit den Pfeiltasten. Ein Tipp auf Laterne, Globus und Truhe löst eine Aktion aus. Zum Wegräumen die zugehörige Karte erneut antippen. Hüte hängen an der Leiste und lassen sich direkt dort aufsetzen. Zum Abnehmen auf das Tier tippen. Das eigene Bild lässt sich im Rahmen vergrössern. Das Tier-Memory bleibt ab fünf Sternen verfügbar.
 
 
 ## Audio und Bilder

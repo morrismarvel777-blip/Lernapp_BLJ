@@ -2,7 +2,11 @@
 
 ## Produkt und Umsetzung
 
-Der Prototyp für Kinder von 3 bis 8 Jahren bietet zehn Welten mit 54 Themenplätzen. Die Reihenfolge bestimmen die Kinder selbst. Bei der ersten Nutzung richtet eine erwachsene Person den Zugang und das erste Kinderprofil ein. Beim nächsten Start genügt die Auswahl des Profils. Das Geburtsdatum steuert die Einstiegsstufe. Eine Übungsserie verändert die Stufe pro Thema. Sterne, angefangene Aufgaben, Einstellungen und Wiederholungen gehören zum jeweiligen Profil.
+Der Prototyp für Kinder von 3 bis 8 Jahren bietet zehn Welten mit 57 Themenplätzen. Die Reihenfolge bestimmen die Kinder selbst. Bei der ersten Nutzung richtet eine erwachsene Person den Zugang und das erste Kinderprofil ein. Beim nächsten Start genügt die Auswahl des Profils. Das Geburtsdatum steuert die Einstiegsstufe. Eine Übungsserie verändert die Stufe pro Thema. Sterne, angefangene Aufgaben, Einstellungen und Wiederholungen gehören zum jeweiligen Profil.
+
+Zu den Spielen gehören ein Eisstand, die Tierfütterung und drei Instrumente. Die bisherigen lokalen Aufnahmen liefern auch hier die passenden allgemeinen Hinweise. Die Instrumente und zehn Hintergrundmelodien erzeugt der Browser mit Web Audio. Möbelpositionen, Design und Musikschalter werden pro Profil gespeichert. Sechs Medaillen leiten sich aus dem Lernfortschritt ab.
+
+Im geschützten Bereich zeigt eine Tabelle die Spielzeit und die gelösten Aufgaben der letzten sieben lokalen Kalendertage. Dauer, abgeschlossene Runden, Erfolge und Erfolge beim ersten Versuch werden täglich pro Kind zusammengezählt. Es gibt keine rückwirkend geschätzten Rundenzahlen.
 
 Die App speichert mit localStorage im Browser. Wer das Gerät, die Adresse oder das Browserprofil wechselt, beginnt mit einem eigenen Datenbestand. Die lokale Kindersperre begrenzt den Zugang zur Bedienoberfläche. Die App bietet keine zentrale Wiederherstellung, keine Datenbank und keine Geräte-Synchronisation.
 
@@ -47,6 +51,6 @@ Die Ziele von 5’000 Followern, 1’500 Website-Klicks im ersten Jahr, 3’000 
 ## Technische Abnahme
 
 - Die automatischen Tests decken Alterswechsel, Lernstufen, Wiederaufnahme, Fehlversuche, Sprachzuordnung, Bildpaket, Bleistift und die Offline-Wiedergabe samt Spieltipps und Profilwechsel ab. Mit `npm test` wiederholen.
-- Eine lokale Simulation prüfte die Übernahme eines alten Spielstands, ein zweites Profil, die Wiederholung und die Anzeige aller 54 Themen. Der Browsercheck umfasste die Karte, das Alltagsdorf, die Schleife und den Kleider-Editor in simulierten Tabletgrössen.
+- Vor der Erweiterung um drei Spiele prüfte eine lokale Simulation die Übernahme eines alten Spielstands, ein zweites Profil, die Wiederholung und die Anzeige aller 54 Themen. Der Browsercheck umfasste die Karte, das Alltagsdorf, die Schleife und den Kleider-Editor in simulierten Tabletgrössen.
 - Noch offen sind der Betrieb unter der endgültigen Adresse, das Installieren und Offline-Starten auf echter Hardware und die Beobachtung von mindestens fünf Personen.
 

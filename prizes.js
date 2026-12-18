@@ -37,10 +37,11 @@ function prizeDefs(){
   oval(50,34,30,26,dark)+oval(50,34,27,24,'url(#plush)')+oval(50,43,16,12,'#ffe4b5')+
   flip(dot(37,30,4,dark)+dot(36,29,1.3,'white')+oval(29,38,4,2.4,'#e67d5f'))+
   oval(50,39,5.5,4,dark)+line('M50 40V45M44 45Q50 50 56 45',dark,2)+group(34,44,.32,bow)
+ const planet=dot(45,39,33,dark)+dot(45,39,30,'url(#seaGlobe)')+
+   shape('M19 25Q32 5 52 10L50 16L39 19L38 27L30 28L26 36L21 34Z M62 17Q76 27 74 42L65 36L57 42L52 33L46 31L53 23L61 25Z M24 42L33 39L44 45L41 54L34 62L29 52Z M58 55L68 52L63 59L58 60Z','#96d94e')+
+  line('M24 24Q29 18 37 16','#fffbb0',3)
  const globe=line('M61 5A37 37 0 1 1 28 69L18 63M49 78V88',dark,7)+line('M61 5A37 37 0 1 1 28 69L18 63M49 78V88',gold,3)+
-  dot(45,39,33,dark)+dot(45,39,30,'url(#seaGlobe)')+
-  shape('M19 25Q32 5 52 10L50 16L39 19L38 27L30 28L26 36L21 34Z M62 17Q76 27 74 42L65 36L57 42L52 33L46 31L53 23L61 25Z M24 42L33 39L44 45L41 54L34 62L29 52Z M58 55L68 52L63 59L58 60Z','#96d94e')+
-  line('M24 24Q29 18 37 16','#fffbb0',3)+s('M31 87H67L74 95H24Z','#b96535')+line('M36 89H60',shine,2)
+  use('earth')+s('M31 87H67L74 95H24Z','#b96535')+line('M36 89H60',shine,2)
  const lamp=line('M37 21Q34-1 50 3Q66-1 63 21',dark,4)+
   s('M21 35H79L70 85H30Z','url(#glassLight)')+shape('M50 75Q18 68 52 39Q49 52 61 54Q69 67 50 75Z','#ff9e14')+
   shape('M50 76Q37 71 52 55Q66 70 50 76Z',shine)+
@@ -57,7 +58,7 @@ function prizeDefs(){
    flip(s('M17 25H25L23 38V92H14V38Z','url(#brass)',2)+stud(19,45,2)+stud(19,83,2))+
    box(6,54,88,7,dark,2)+box(6,54,88,4,gold,2)+s('M40 49H60V68Q50 77 40 68Z','url(#brass)',2)+dot(50,57,4,dark)+line('M50 58V65',dark,4)
  const items={bloom,plant,bow,topper,crown,ranger,teddy,globe,lamp,balloon,scooter,chest}
- return '<defs>'+paints+Object.entries(items).map(([id,body])=>'<g id="toy-'+id+'">'+body+'</g>').join('')+'</defs>'
+ return '<defs>'+paints+'<g id="earth">'+planet+'</g>'+Object.entries(items).map(([id,body])=>'<g id="toy-'+id+'">'+body+'</g>').join('')+'</defs>'
 }
 function wearHat(kind,hat){
  const item=learning.prizes.find(v=>v.hat&&v.key===hat)

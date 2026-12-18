@@ -16,6 +16,7 @@ const memoryPics=['🍎','🐟','🌷','🐥','🤖','🏠','🐲','🍋']
 const isMulti=()=>g.answer?.length>1||id==='pattern'
 // Das Tier hilft beim aktuellen Schritt, der Lautsprecher wiederholt die Frage.
 function friendTip(k,round){
+ if(studioKeys.includes(k))return {ice:'tip_shop',feed:'topic_logic',band:'help_music'}[k]
  if(k==='shoes')return instruction(k,round)
  if(k==='robot'&&!round.blocks?.length)return 'help_robotStart'
  if(k==='trace'&&!round.cover)return 'help_traceStart'
@@ -44,7 +45,10 @@ function listen(){
  if(g.done)return
  if(!p.voice){soundSettings();return}
  const round=g
- say(instruction(id,g),()=>{if(g===round&&screen==='game'&&id==='music'&&!g.done&&!g.used.length)melody()})
+ if(id==='band'&&g.free)return
+ say(instruction(id,g),()=>{
+  if(g===round&&screen==='game'&&id==='band'&&!g.done&&!g.free&&!g.used.length)demoBand()
+  if(g===round&&screen==='game'&&id==='music'&&!g.done&&!g.used.length)melody()})
 }
 function makeRound(k,l){
  let round,tag,prev=p.stats[world+'-'+k]?.prev
@@ -196,7 +200,7 @@ function retry(b){
  const out=learning.mistake(g)
  $('#lives').outerHTML=lives()
  if(out)return endRound()
- const tip={money:'Das ist zu viel. Nimm eine kleinere Münze.',memory:'Präge dir beide Karten gut ein.',count:g.tapped===g.answer[0]?'Welche Zahl hast du zuletzt gezählt?':'Tippe jede gelbe Ente einmal an.',robot:'Hier geht es nicht weiter. Nimm einen anderen Weg.',word:'Welcher Buchstabe kommt als Nächstes?',numbers:'Suche die kleinste übrige Zahl.',paint:'Dein Bild hat noch Platz für ein paar Striche.',trace:'Male noch etwas über die grauen Stellen.',shop:'Schau noch einmal auf den Zettel.',plus:'Zähle beide Mengen zusammen.',minus:'Zähle von der ersten Zahl rückwärts.',music:'Hör dir die Töne noch einmal an.'}[id]||'Schau noch einmal genau hin.'
+ const tip={ice:'Vergleiche die Kugeln mit dem Zettel. Beginne links.',feed:'Welches Futter passt zu diesem Tier?',band:'Spiele die markierte Zahl nach.',money:'Das ist zu viel. Nimm eine kleinere Münze.',memory:'Präge dir beide Karten gut ein.',count:g.tapped===g.answer[0]?'Welche Zahl hast du zuletzt gezählt?':'Tippe jede gelbe Ente einmal an.',robot:'Hier geht es nicht weiter. Nimm einen anderen Weg.',word:'Welcher Buchstabe kommt als Nächstes?',numbers:'Suche die kleinste übrige Zahl.',paint:'Dein Bild hat noch Platz für ein paar Striche.',trace:'Male noch etwas über die grauen Stellen.',shop:'Schau noch einmal auf den Zettel.',plus:'Zähle beide Mengen zusammen.',minus:'Zähle von der ersten Zahl rückwärts.',music:'Hör dir die Töne noch einmal an.'}[id]||'Schau noch einmal genau hin.'
  $('#hint').textContent=tip
  if(b)b.animate([{transform:'rotate(-5deg)'},{transform:'rotate(5deg)'},{transform:'none'}],250)
  if(g.tries>=2&&g.answer){
@@ -208,6 +212,7 @@ function retry(b){
 function win(){
  if(g.done)return
  window.scrollTo(0,0)
+ const prior=learning.medals(p)
  const had=stamp(world),prize=learning.nextPrize(p)
  learning.complete(p,roundKey(),g,true)
  save();header();[523,659,784,1046].forEach((f,i)=>tone(f,.33,i*.11))
@@ -217,10 +222,12 @@ function win(){
  $('#hint').textContent=''
  $('#board').inert=true
  let message='<div class="won"><div class="prize">'+(fresh?landmark(world):star())+'</div><h2>'+title+'</h2><p>'+(fresh?stamps[world]+' · ':'')+'+1 Stern'+(g.miss?' · ✓ Weiterüben':'')+'</p>'+
+ learning.medals(p).filter((m,i)=>m.won&&!prior[i].won).map(m=>btn(medalPic(m)+'<span>'+m.name+'!</span>','progress()','medalNotice')).join('')+
  (prize&&learning.unlocked(p,prize)?prizeNotice(prize):'')+
  (g.bonusMode?'':taskDots(world))+
  '<div>'+btn('Noch mal','nextRound()')+(g.bonusMode?btn('Baumhaus','room()','primary'):fresh?btn('Zum Album','album()','primary'):next?btn('Weiter '+arrow,"play('"+next[1]+"')",'primary','Weiter zu '+next[0].slice(next[0].indexOf(' ')+1)):btn('Zur Karte','mapView()','primary'))+'</div></div>'
  main.querySelector('article').insertAdjacentHTML('beforeend',message)
+ flyStar()
 }
 function play(k,bonusMode=false){
  if(expired())return pauseGame()
@@ -241,6 +248,7 @@ function play(k,bonusMode=false){
  show('game','<article><div class="guide">'+btn(companion(p.pet,p.hat),'askFriend()','reader','Aufgabe vorlesen')+'<div><small>'+worlds[world][0]+' · Stufe '+(l+1)+' '+lives()+'</small><h2>'+g.title+'</h2></div>'+btn(icon('M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8M19 5q7 7 0 14'),'listen()','round','Anhören')+'</div><div id="board"></div><div aria-live="polite" id="hint"></div></article>')
  syncReader()
  if(p.voice)listen()
+ if(studioKeys.includes(id))return drawStudio()
  if(id==='money')return drawShop()
  if(id==='robot')return drawRobot()
  if(['paint','trace'].includes(id))return drawCanvas(!!g.strokes)
