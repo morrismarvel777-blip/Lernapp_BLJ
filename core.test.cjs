@@ -657,3 +657,54 @@ test('Service Worker lädt bei Netzausfall die Spielseite aus dem Cache',async()
  assert.equal(visit('/spiel/','POST'),undefined)
  assert.deepEqual(requested,['./index.html','./index.html','./fips.js'])
 })
+
+test('Die Medienkarten bieten separate Downloads für Video, A4-Plakat und Post',()=>{
+ const page=fs.readFileSync('lernland.html','utf8')
+ for(const name of ['reel','paper','post']){
+  assert.ok(page.includes('data-open="'+name+'"'))
+  assert.ok(page.includes('data-save="'+name+'"'))
+ }
+ assert.ok(page.includes('Lernland_Werbereel 3 (1).mp4'))
+ assert.ok(page.includes('Lernland_Plakat_A4 2.pdf'))
+})
+
+test('MP4 und Plakat unterstützen Downloads, Filmausschnitte und fehlende Dateien',async()=>{
+ const available=new Set(['Lernland_Werbereel 3 (1).mp4','Lernland_Plakat_A4 2.pdf'])
+ const fake={
+  promises:{stat:async path=>{
+   if(!available.has(path))throw Object.assign(Error('missing'),{code:'ENOENT'})
+   return {size:100,isFile:()=>true}
+  }},
+  createReadStream:(path,opts)=>({on(){},pipe(res){res.end([path,opts.start,opts.end])}})
+ }
+ const context={__dirname:'.',module:{},require:name=>({
+  'node:http':{createServer:fn=>fn},'node:fs':fake,'node:path':{join:(_,path)=>path}
+ })[name]}
+ vm.createContext(context)
+ vm.runInContext(fs.readFileSync('server.cjs','utf8'),context)
+ const serve=context.module.exports.createServer()
+ async function request(url,range,method='GET'){
+  const response={writeHead(code,headers){this.code=code;this.headers=headers},end(body){this.body=body},on(){}}
+  await serve({url,method,headers:{range}},response)
+  return response
+ }
+ const clip=await request('/werbereel.mp4','bytes=5-24')
+ assert.equal(clip.code,206)
+ assert.equal(clip.headers['Content-Range'],'bytes 5-24/100')
+ assert.equal(clip.headers['Content-Length'],20)
+ assert.equal(clip.headers['Content-Type'],'video/mp4')
+ assert.equal(clip.body[0],'Lernland_Werbereel 3 (1).mp4')
+ assert.equal(clip.body[1],5)
+ assert.equal(clip.body[2],24)
+ assert.equal((await request('/werbereel.mp4','bytes=-6')).headers['Content-Range'],'bytes 94-99/100')
+ assert.equal((await request('/werbereel.mp4','bytes=100-')).code,416)
+ const video=await request('/werbereel.mp4?download=1')
+ assert.match(video.headers['Content-Disposition'],/^attachment/)
+ const poster=await request('/plakat.pdf?download=1',undefined,'HEAD')
+ assert.equal(poster.code,200)
+ assert.equal(poster.headers['Content-Type'],'application/pdf')
+ assert.match(poster.headers['Content-Disposition'],/^attachment/)
+ assert.equal(poster.body,undefined)
+ available.clear()
+ assert.equal((await request('/plakat.pdf')).code,404)
+})
